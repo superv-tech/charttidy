@@ -9,7 +9,7 @@ window.CT_VI = {
   'nav.cta': 'Cài đặt',
   'lang.label': 'Chuyển sang tiếng Anh',
   'menu.label': 'Mở menu',
-  'doc.title': 'ChartTidy — Chặn nhiễu. Workspace TradingView gọn gàng trên Chrome.',
+  'doc.title': 'ChartTidy — Chặn nhiễu. Workspace TradingView gọn gàng.',
 
   'hero.lead':
     'ChartTidy dọn gọn workspace TradingView của bạn trên Chrome: popup khuyến mãi và tracker quảng cáo biến mất, Watchlist tự thu lại khi tải chart, còn các bố cục nhiều chart thật được lưu và mở lại chỉ bằng một cú click.',
