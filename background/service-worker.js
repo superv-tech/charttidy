@@ -1915,12 +1915,12 @@ async function captureCurrentCells(context) {
 
   let sourceTabs = [];
 
-  // 1) Split View pair in the current window
+  // 1) Split View pair in the current window (active chart is in Split View)
   if (activeTab && isTvChartUrl(activeTab.url) && !isUnsplittableTab(activeTab)) {
     const pair = tabs
       .filter((tab) => tab.splitViewId === activeTab.splitViewId && isTvChartUrl(tab.url))
       .sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
-    if (pair.length >= 2) sourceTabs = pair.slice(0, 2);
+    if (pair.length === 2) sourceTabs = pair.slice(0, 2);
   }
 
   // 2) Popup windows created by the split-window mode
@@ -1935,17 +1935,53 @@ async function captureCurrentCells(context) {
           .sort((a, b) => (a.index ?? 0) - (b.index ?? 0))
           .forEach((tab) => collected.push(tab));
       });
-      if (collected.length >= 2) sourceTabs = collected.slice(0, 4);
+      if (collected.length === 2 || collected.length === 4) sourceTabs = collected;
     }
   }
 
-  // 3) All TradingView chart tabs in the current window
+  // 2b) Saved layout open in 2/4 popup windows (registry keeps the window → cell order)
+  if (!sourceTabs.length && win) {
+    try {
+      const registry = await getLayoutRegistry();
+      for (const entry of registry) {
+        if (
+          !entry ||
+          entry.mode !== 'windows' ||
+          !Array.isArray(entry.windowIds) ||
+          !entry.windowIds.includes(win.id)
+        ) {
+          continue;
+        }
+        const resolved = await resolveRegistryEntry(entry);
+        if (!resolved || !Array.isArray(resolved.windowIds)) continue;
+        const collected = [];
+        for (const windowId of resolved.windowIds) {
+          try {
+            const trackedWin = await chrome.windows.get(windowId, { populate: true });
+            const tab = (trackedWin.tabs || []).find((item) => item && isTvChartUrl(item.url));
+            if (tab) collected.push(tab);
+          } catch {
+            // ignore closed window
+          }
+        }
+        if (collected.length === 2 || collected.length === 4) {
+          sourceTabs = collected;
+          break;
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  // 3) No multi-chart layout context → capture just the active TradingView chart
+  //    (even if other TradingView tabs are open in the background).
+  if (!sourceTabs.length && activeTab && isTvChartUrl(activeTab.url)) {
+    sourceTabs = [activeTab];
+  }
   if (!sourceTabs.length) {
-    const tvTabs = tabs
-      .filter((tab) => tab && isTvChartUrl(tab.url))
-      .sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
-    if (tvTabs.length >= 2) sourceTabs = tvTabs.slice(0, 4);
-    else if (tvTabs.length === 1) sourceTabs = tvTabs;
+    const tvTabs = tabs.filter((tab) => tab && isTvChartUrl(tab.url));
+    if (tvTabs.length === 1) sourceTabs = [tvTabs[0]];
   }
 
   if (!sourceTabs.length) return [];

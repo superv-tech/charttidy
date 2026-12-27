@@ -4,6 +4,19 @@ All notable changes to **ChartTidy** (formerly TradingView AdBlocker) are docume
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 this project uses [Semantic Versioning](https://semver.org/).
 
+## [1.8.2] — 2026-12-27
+
+### Fixed
+
+- **Save current** no longer fails with “Open a 1-, 2- or 4-chart layout first.”
+  when the active chart is a single TradingView tab but other TradingView tabs are
+  open in the background:
+  - Captures the Split View pair only when the active chart is actually in Split View.
+  - Captures tracked Split 4 popup windows or a saved-layout 2/4-window group when
+    the current window belongs to one.
+  - Otherwise captures **only the active TradingView chart** as a 1-chart layout
+    (no longer grabbing all TradingView tabs in the window).
+
 ## [1.8.1] — 2026-12-27
 
 ### Added
