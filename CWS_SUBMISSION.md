@@ -129,6 +129,11 @@ extension package (no `eval`, no remote scripts, no remote configuration/ruleset
 All three are 1280×800 RGB PNG (no alpha), accepted by Chrome Web Store. Keep `docs/` out of
 the extension upload zip (see section 5).
 
+**Small promo tile (ready to upload — 440×280 Canvas, 24-bit PNG, no alpha):**
+
+- `docs/screenshots/cws/small-promo-tile-440x280.png` — ChartTidy "BLOCK THE NOISE." tile
+  with popup preview.
+
 ---
 
 ## 4. Privacy policy URL

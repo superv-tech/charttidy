@@ -31,7 +31,8 @@ this project uses [Semantic Versioning](https://semver.org/).
   (`popup-chart-split.png`, `popup-shield.png`) embedded in all 10 language READMEs,
   plus Chrome Web Store screenshots (1280×800, 24-bit PNG, no alpha) under
   `docs/screenshots/cws/`: redesigned Split View (`01-split-view-1280x800.png`, also
-  used in READMEs), Chart split popup and Shield popup.
+  used in READMEs), Chart split popup and Shield popup; plus Small promo tile
+  (`small-promo-tile-440x280.png`, 440×280, 24-bit PNG, no alpha).
 - Automated tests for the Watchlist feature and popup-off scan state (16 → 22 checks).
 
 ### Fixed
