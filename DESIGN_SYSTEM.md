@@ -252,3 +252,8 @@ same 24-grid candlestick + slash mark in `#17181a`, zero radius, square caps. Fa
 - Keep the landing page static and honest: no analytics, no remote assets, and every
   feature claim must stay backed by `README.md` / `CWS_SUBMISSION.md` / `manifest.json`.
   The Clearing mock is explicitly labelled as an illustration with a simulated counter.
+- SEO lives in the head of `docs/index.html`: canonical, meta description + robots,
+  Open Graph / Twitter tags with the 1200×630 cover (`assets/og-cover-1200x630.jpg`),
+  and one JSON-LD `@graph` (`WebSite`, `SoftwareApplication`, `FAQPage` mirroring the
+  visible FAQ). `docs/robots.txt` and `docs/sitemap.xml` list the home page and
+  `privacy.html`. When copy, version or FAQ changes, update those blocks too.

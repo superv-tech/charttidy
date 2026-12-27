@@ -8,24 +8,152 @@
       name="description"
       content="ChartTidy clears promo popups, banners, ad trackers and Watchlist clutter from TradingView web — and arranges real multi-chart layouts in Chrome. Local-only, Manifest V3, MIT."
     />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="author" content="ChartTidy" />
     <meta name="theme-color" content="#17181a" />
     <meta name="color-scheme" content="dark" />
     <link rel="canonical" href="https://superv-tech.github.io/charttidy/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="ChartTidy" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="vi_VN" />
     <meta property="og:title" content="ChartTidy — Block the noise." />
     <meta
       property="og:description"
       content="Clear promo popups, ads and trackers out of TradingView web. Arrange real multi-chart layouts in one window. Local-only Chrome extension."
     />
     <meta property="og:url" content="https://superv-tech.github.io/charttidy/" />
-    <meta
-      property="og:image"
-      content="https://superv-tech.github.io/charttidy/screenshots/cws/marquee-promo-tile-1400x560.png"
-    />
-    <meta property="og:image:width" content="1400" />
-    <meta property="og:image:height" content="560" />
+    <meta property="og:image" content="https://superv-tech.github.io/charttidy/assets/og-cover-1200x630.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ChartTidy — Block the noise. Promo blocker, chart layouts and Watchlist cleanup for TradingView web." />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="ChartTidy — Block the noise." />
+    <meta
+      name="twitter:description"
+      content="Clear promo popups, ads and trackers out of TradingView web. Arrange real multi-chart layouts in one window. Local-only Chrome extension."
+    />
+    <meta name="twitter:image" content="https://superv-tech.github.io/charttidy/assets/og-cover-1200x630.jpg" />
+    <meta name="twitter:image:alt" content="ChartTidy — Block the noise. Promo blocker, chart layouts and Watchlist cleanup for TradingView web." />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://superv-tech.github.io/charttidy/#website",
+            "url": "https://superv-tech.github.io/charttidy/",
+            "name": "ChartTidy",
+            "description": "ChartTidy clears promo popups, banners, ad trackers and Watchlist clutter from TradingView web — and arranges real multi-chart layouts in Chrome.",
+            "inLanguage": ["en", "vi"]
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://superv-tech.github.io/charttidy/#software",
+            "name": "ChartTidy",
+            "url": "https://superv-tech.github.io/charttidy/",
+            "description": "Manifest V3 browser extension that closes promo popups and banners, blocks ad and tracker requests from tradingview.com, collapses the Watchlist on load, and arranges real multi-chart TradingView layouts with saved layouts and view memory.",
+            "applicationCategory": "BrowserApplication",
+            "operatingSystem": "Chrome 105+, Edge, Brave, Cốc Cốc (Chromium, Manifest V3)",
+            "browserRequirements": "Chrome 105+ or another Chromium browser with Manifest V3. Split 2 in one Chrome window requires Chrome 155+ (older browsers open two side-by-side popup windows).",
+            "softwareVersion": "1.8.3",
+            "isAccessibleForFree": true,
+            "inLanguage": "en",
+            "license": "https://github.com/superv-tech/charttidy/blob/main/LICENSE",
+            "downloadUrl": "https://github.com/superv-tech/charttidy/archive/refs/heads/main.zip",
+            "codeRepository": "https://github.com/superv-tech/charttidy",
+            "sameAs": ["https://github.com/superv-tech/charttidy"],
+            "image": "https://superv-tech.github.io/charttidy/assets/og-cover-1200x630.jpg",
+            "screenshot": "https://superv-tech.github.io/charttidy/screenshots/cws/01-split-view-1280x800.png",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "featureList": [
+              "Auto-close promo popups and banners on TradingView web",
+              "Block ad and tracker requests initiated by tradingview.com",
+              "Collapse the Watchlist sidebar once on chart load",
+              "Split 2: two real TradingView charts side by side in one Chrome window",
+              "Split 4: four real TradingView chart windows in a 2×2 grid",
+              "Saved layouts with smart switching and drag-to-reorder",
+              "Remember chart view: timeframe, zoom, pan, chart type and price scale",
+              "Scan and close popups on demand",
+              "Runs locally with zero telemetry"
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://superv-tech.github.io/charttidy/#faq",
+            "url": "https://superv-tech.github.io/charttidy/#faq",
+            "inLanguage": "en",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Does ChartTidy unlock TradingView's paid multi-chart layouts?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. TradingView's native in-tab multi-chart layouts depend on your TradingView plan. ChartTidy arranges real TradingView tabs and windows on your screen — it doesn't change what your plan includes, and it never touches paid features."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Will it close a pricing or upgrade page I opened on purpose?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. If you just clicked Pricing, Upgrade or Subscribe, an upgrade modal that opens within the next 4 seconds is left alone. Modals with login or payment forms are never touched, and non-promo dialogs such as delete confirmations stay put."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Why does Split 2 sometimes open two windows instead of one?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Sitting side by side in one Chrome window uses the Chrome Split View API, available in Chrome 155+. Older browsers fall back to two side-by-side popup windows. Either way, each pane is a real TradingView chart with your own session, layouts, indicators and drawings."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does it block ads on other websites?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. ChartTidy only runs on tradingview.com and its subdomains, and its bundled network rules only block requests initiated by tradingview.com. Other websites are not read, changed or slowed down."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Do indicators and crosshairs sync between charts?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Each chart is a real TradingView app, so crosshair and indicators aren't synced between charts, and each window uses its own RAM. Native ads inside chart or ideas content that load from no ad domain may not be detected either."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Where are my settings and saved layouts stored?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Locally, through Chrome's storage API: settings, saved layouts and lifetime counters in chrome.storage.local; per-tab counters and created-window IDs in chrome.storage.session. Nothing leaves your browser, and uninstalling the extension deletes its storage."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How do I save a layout and get the same view back?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "In the Chart split tab, click + Save current. ChartTidy stores the open 1-, 2- or 4-chart layout with each chart's symbol, timeframe and view — zoom, pan, chart type and price scale. Click a saved row to reopen it; drag rows to reorder, use the pencil to rename, × to delete."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is ChartTidy affiliated with TradingView?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. ChartTidy is an independent, open-source project released under the MIT license. It is not affiliated with, sponsored by or endorsed by TradingView, Inc. TradingView is a trademark of TradingView, Inc."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
     <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
     <link rel="alternate icon" href="assets/icon48.png" type="image/png" />
     <link rel="apple-touch-icon" href="assets/icon128.png" />
