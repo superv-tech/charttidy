@@ -224,7 +224,7 @@ charttidy/
 ├── tests/content-test.html
 ├── docs/
 │   ├── privacy.html           ← static privacy page for GitHub Pages
-│   └── screenshots/           ← README images (split-view.png, popup-chart-split.png, popup-shield.png)
+│   └── screenshots/           ← README images + cws/ (1280×800 store screenshots)
 ├── PRIVACY.md                 ← English (Chrome Web Store privacy policy URL)
 ├── PRIVACY.vi.md              ← Vietnamese version
 ├── CWS_SUBMISSION.md          ← copy-paste answers for Chrome Web Store Dashboard

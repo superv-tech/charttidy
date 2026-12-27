@@ -120,6 +120,15 @@ extension package (no `eval`, no remote scripts, no remote configuration/ruleset
 > • ChartTidy does not unlock any paid TradingView features; multi-chart layouts open real TradingView tabs/windows.
 > • ChartTidy is an independent project and is not affiliated with, endorsed by, or sponsored by TradingView, Inc. TradingView is a trademark of TradingView, Inc.
 
+**Store screenshots (ready to upload — 1280×800, 24-bit PNG, no alpha, 3 of max 5):**
+
+- `docs/screenshots/cws/01-split-view-1280x800.png` — real Split 2 (Split View) capture.
+- `docs/screenshots/cws/02-chart-split-1280x800.png` — popup: Chart split tab, saved layouts.
+- `docs/screenshots/cws/03-shield-1280x800.png` — popup: Shield tab, blocking toggles, stats.
+
+All three are 1280×800 RGB PNG (no alpha), accepted by Chrome Web Store. Keep `docs/` out of
+the extension upload zip (see section 5).
+
 ---
 
 ## 4. Privacy policy URL

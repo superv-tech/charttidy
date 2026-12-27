@@ -30,6 +30,8 @@ this project uses [Semantic Versioning](https://semver.org/).
 - README screenshots under `docs/screenshots/`: real Split View capture
   (`split-view.png`) and popup captures (`popup-chart-split.png`, `popup-shield.png`),
   embedded in all 10 language READMEs.
+- Chrome Web Store screenshots (1280×800, 24-bit PNG, no alpha) under
+  `docs/screenshots/cws/`: Split View, Chart split popup, Shield popup.
 - Automated tests for the Watchlist feature and popup-off scan state (16 → 22 checks).
 
 ### Fixed
