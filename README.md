@@ -5,7 +5,7 @@
 Manifest V3 extension for Chrome / Edge / Brave / Cốc Cốc — a toolkit that tidies up the
 **TradingView web** workspace: blocks promo popups (coupon, sale, countdown, upgrade…) and
 ads/trackers, auto-collapses the Watchlist sidebar on chart pages, and adds **real
-multi-chart TradingView layouts** (2 charts in Split View inside one Chrome window, or four
+multi-chart TradingView layouts** (2 charts in Split View inside one window, or four
 windows in a 2×2 grid) with saved layouts.
 
 > This is the **TradingView web** build. The Desktop (macOS) version uses a separate script
@@ -80,6 +80,13 @@ The extension popup:
   - **Split 4** — 4 real TradingView windows in a 2×2 grid filling the current screen;
     windows created by the extension are reused when splitting again (keeping the charts you
     adjusted); switching 4 → 2 (legacy path) closes the two extra extension-created windows.
+  - **Swap button at the junction**: a square swap button sits where the charts meet —
+    on the divider between the 2 panes (Split View) or at the center intersection of the
+    2×2 grid (bottom-right corner of the top-left window). Click it to swap chart
+    positions: left ↔ right in Split 2, and diagonal slots (top-left ↔ bottom-right,
+    top-right ↔ bottom-left) in Split 4 — charts stay loaded in place, no reload.
+    Press and drag the button up/down to move it vertically (position is saved per
+    anchor; Arrow Up/Down moves it 16px when focused).
   - Never touches your other windows/tabs. Clicking **Split 2** (Split View) closes
     previously created extension popup windows (from **Split 4**) if still open.
 - Runs fully locally: no data collection, no external requests.
@@ -107,12 +114,13 @@ The popup has 2 tabs, with **01 Chart split** open by default: **01 Chart split*
 | **Promo popups** | Auto-closes coupon/sale/upgrade popups + hides floating promo banners. |
 | **Ad & tracker requests** | Toggles the `declarativeNetRequest` ruleset that blocks ad/tracking domains. |
 | **Watchlist on load** | Auto-collapses the right watchlist sidebar when a chart loads (on by default). |
+| **Remember chart view** | Saves and restores each chart's timeframe, zoom, pan/scroll position, chart type and price scale (on by default; stored locally). State is flushed as soon as you finish dragging/changing so closing a layout right away still keeps the latest view; reopened saved layouts also restore window size/position in 2/4-window mode. Reopening a chart or saved layout brings the chart back to the last view. |
 | **Closed on this tab / Closed all time** | Statistics of popups/banners handled. |
 | **Scan & close popups** | Rescans the DOM of the current TradingView tab. |
 | **Solo (1 chart)** | Return to 1 chart: leaves Split View and closes extra extension-created chart windows. |
 | **Split 2** | Place 2 real TradingView charts side by side in the same Chrome window (Split View, Chrome 155+; older browsers fall back to 2 popup windows). |
 | **Split 4** | Open 4 real TradingView windows (2×2) filling the current screen. |
-| **Saved layouts** | **+ Save current** saves the open 2/4-chart layout (reads the real symbol + timeframe from the chart DOM); click a saved layout to reopen it; pencil button to **rename** (inline, Enter/save or Esc/cancel); × button to delete. |
+| **Saved layouts** | **+ Save current** saves the open 2/4-chart layout (reads the real symbol + timeframe + chart view — zoom/pan — from the chart); click a saved layout to reopen it and restore each chart's last view/timeframe; pencil button to **rename** (inline, Enter/save or Esc/cancel); × button to delete. |
 
 Badge on the icon: red number = popups closed on that tab; `OFF` = extension is off.
 

@@ -117,6 +117,16 @@ Verified contrast (sRGB AA, computed):
 - **Toast**: absolute ticker strip above footer; `SYS //` / `ERR //` prefix; slide-up +
   fade; success accent, error coral.
 - **Footer**: uppercase 12px `RUNS LOCAL · ZERO TELEMETRY` + version.
+- **Chart swap button** (`#tvab-swap-btn`, content overlay): 32×32 square, zero radius,
+  `#1d1d1f` at 94% over the chart, 1px `--line` border, cyan swap glyph (square caps,
+  1.8 stroke). Anchored at the chart junction: `data-anchor="edge-right"` centered on
+  the right edge of the left pane (Split View / 2 windows) or `"corner-br"` at the
+  bottom-right corner of the top-left window (2×2 grid). Drag the button up/down to move
+  it along the vertical axis (clamped to the viewport, saved per anchor in storage and
+  restored on reload; Arrow Up/Down moves it in 16px steps when focused), a normal click
+  still swaps. Hover `--bg-raised` + cyan outline tint, active `--bg-hover`, icon
+  rotates 180° on click (220ms), focus-visible ring `--focus`, hidden under
+  `prefers-reduced-motion` transitions off.
 
 ## 7. Card & section style
 

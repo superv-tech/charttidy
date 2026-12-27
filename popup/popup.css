@@ -482,6 +482,11 @@ button {
   transition: opacity var(--dur-med) ease;
 }
 
+.features .row {
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+
 .features .row + .row {
   border-top: 1px solid var(--line-soft);
 }

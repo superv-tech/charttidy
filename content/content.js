@@ -18,7 +18,13 @@
   window.__TVAB_CONTENT_LOADED__ = true;
 
   const SETTINGS_KEY = 'tvab_settings';
-  const DEFAULTS = { enabled: true, blockPopups: true, blockNetwork: true, closeWatchlist: true };
+  const DEFAULTS = {
+    enabled: true,
+    blockPopups: true,
+    blockNetwork: true,
+    closeWatchlist: true,
+    rememberView: true,
+  };
   const ACTIVE_CLASS = 'tvab-active';
 
   // CSS module của TradingView có dạng <localName>-<hash>, hash đổi theo build.
@@ -142,6 +148,12 @@
   let watchlistDeadline = null;
   let watchlistDone = false;
   let watchlistAttempts = 0;
+
+  // Remember chart view (timeframe, zoom, pan) through the MAIN-world bridge.
+  let chartSyncAttempts = 0;
+  let chartSyncRetryTimer = null;
+  let chartBridgeInstalled = false;
+  let chartLayoutContext = null;
 
   const allowedRoots = new WeakSet();
   const handledRoots = new WeakSet();
@@ -522,6 +534,21 @@
     }
   }
 
+  function isChartStatePage() {
+    try {
+      if (window.__TVAB_TEST_CHART_PAGE__ === true) return true;
+      const path = String(location.pathname || '').toLowerCase();
+      return (
+        path === '/chart' ||
+        path.startsWith('/chart/') ||
+        path === '/symbols' ||
+        path.startsWith('/symbols/')
+      );
+    } catch {
+      return false;
+    }
+  }
+
   function findWatchlistToggleButton() {
     const toolbar = document.querySelector('[data-name="right-toolbar"]');
     if (!toolbar) return null;
@@ -715,6 +742,163 @@
     }
   }
 
+  function sendMessageAsync(payload) {
+    try {
+      if (typeof chrome === 'undefined' || !chrome.runtime || !chrome.runtime.sendMessage) {
+        return Promise.resolve(null);
+      }
+      const res = chrome.runtime.sendMessage(payload);
+      if (res && typeof res.then === 'function') return res.catch(() => null);
+      return Promise.resolve(res || null);
+    } catch {
+      return Promise.resolve(null);
+    }
+  }
+
+  function postToChartBridge(type, extra) {
+    try {
+      window.postMessage(Object.assign({ source: 'charttidy', type }, extra || {}), '*');
+    } catch {
+      // bỏ qua
+    }
+  }
+
+  // Ghi trực tiếp state vào chrome.storage.local từ content script để kịp lưu
+  // ngay cả khi tab/cửa sổ đóng đột ngột (không phụ thuộc service worker).
+  function saveChartStateDirect(state) {
+    try {
+      if (!state || typeof state !== 'object') return;
+      if (typeof chrome === 'undefined' || !chrome.storage || !chrome.storage.local) return;
+      const symbol = String(state.symbol || '')
+        .trim()
+        .toUpperCase();
+      if (!symbol) return;
+      const stored = { ...state, symbol, updatedAt: Date.now() };
+      const updates = { [`tvab_chart_state::${symbol}`]: stored };
+      const context = chartLayoutContext;
+      if (context && context.layoutId != null) {
+        const expected = String(context.expectedSymbol || '')
+          .trim()
+          .toUpperCase();
+        if (!expected || expected === symbol) {
+          updates[`tvab_layout_state::${context.layoutId}::${context.cellIndex}`] = stored;
+        }
+      }
+      const res = chrome.storage.local.set(updates);
+      if (res && typeof res.catch === 'function') res.catch(() => {});
+    } catch {
+      // bỏ qua
+    }
+  }
+
+  function chartStateSyncShouldRun() {
+    return !!(active && settings.enabled && settings.rememberView && isChartStatePage());
+  }
+
+  function stopChartSyncRetry() {
+    if (chartSyncRetryTimer) {
+      clearTimeout(chartSyncRetryTimer);
+      chartSyncRetryTimer = null;
+    }
+  }
+
+  async function requestChartBridgeInit() {
+    if (!chartStateSyncShouldRun()) return;
+    stopChartSyncRetry();
+    const res = await sendMessageAsync({ type: 'TVAB_CHART_INIT' });
+    if (!chartStateSyncShouldRun()) {
+      postToChartBridge('charttidy:set-enabled', { enabled: false });
+      return;
+    }
+    if (res && res.ok) {
+      chartBridgeInstalled = true;
+      chartSyncAttempts = 0;
+      return;
+    }
+    chartSyncAttempts++;
+    if (chartSyncAttempts <= 20) {
+      chartSyncRetryTimer = setTimeout(() => {
+        chartSyncRetryTimer = null;
+        requestChartBridgeInit();
+      }, 600);
+    }
+  }
+
+  function syncChartStateWatcher() {
+    if (!chartStateSyncShouldRun()) {
+      stopChartSyncRetry();
+      postToChartBridge('charttidy:set-enabled', { enabled: false });
+      return;
+    }
+    if (chartBridgeInstalled) {
+      postToChartBridge('charttidy:set-enabled', { enabled: true });
+      return;
+    }
+    chartSyncAttempts = 0;
+    requestChartBridgeInit();
+  }
+
+  function handleChartBridgeMessage(event) {
+    if (event.source !== window) return;
+    const msg = event.data;
+    if (!msg || msg.source !== 'charttidy') return;
+
+    if (msg.type === 'charttidy:identity') {
+      if (!chartStateSyncShouldRun()) {
+        postToChartBridge('charttidy:apply-state', { state: null });
+        return;
+      }
+      const identity = {
+        symbol: typeof msg.symbol === 'string' ? msg.symbol : '',
+        interval: typeof msg.interval === 'string' ? msg.interval : '',
+      };
+      sendMessageAsync({ type: 'TVAB_GET_CHART_RESTORE', ...identity }).then((res) => {
+        chartLayoutContext = res && res.ok && res.context && typeof res.context === 'object'
+          ? res.context
+          : null;
+        const state =
+          res && res.ok && res.state && typeof res.state === 'object' ? res.state : null;
+        if (!chartStateSyncShouldRun()) {
+          postToChartBridge('charttidy:apply-state', { state: null });
+          return;
+        }
+        postToChartBridge('charttidy:apply-state', { state });
+      });
+      return;
+    }
+
+    if (msg.type === 'charttidy:state') {
+      if (!chartStateSyncShouldRun()) return;
+      const state = msg.state;
+      if (!state || typeof state !== 'object') return;
+      saveChartStateDirect(state);
+      sendMessage({ type: 'TVAB_CHART_STATE_UPDATE', state });
+    }
+  }
+
+  window.addEventListener('message', handleChartBridgeMessage);
+
+  function flushChartStateSnapshot() {
+    if (!chartStateSyncShouldRun()) return;
+    try {
+      const root = document.documentElement;
+      const raw = root ? root.getAttribute('data-charttidy-state') : '';
+      if (!raw) return;
+      const state = JSON.parse(raw);
+      if (!state || typeof state !== 'object') return;
+      saveChartStateDirect(state);
+      sendMessage({ type: 'TVAB_CHART_STATE_UPDATE', state });
+    } catch {
+      // bỏ qua
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flushChartStateSnapshot();
+  });
+  window.addEventListener('pagehide', flushChartStateSnapshot);
+  window.addEventListener('beforeunload', flushChartStateSnapshot);
+
   function reportClosed(kind) {
     sendMessage({ type: 'TVAB_PROMO_CLOSED', kind });
   }
@@ -782,6 +966,7 @@
       reportTabInit();
       if (settings.blockPopups) startScanLoop();
       syncWatchlistWatcher();
+      syncChartStateWatcher();
     };
 
     if (document.documentElement) {
@@ -814,11 +999,16 @@
     stopWatchlistWatcher();
     watchlistDone = false;
     watchlistAttempts = 0;
+    stopChartSyncRetry();
+    postToChartBridge('charttidy:set-enabled', { enabled: false });
   }
 
   function applySettings(next) {
     settings = { ...DEFAULTS, ...(next || {}) };
-    const shouldRun = !!(settings.enabled && (settings.blockPopups || settings.closeWatchlist));
+    const shouldRun = !!(
+      settings.enabled &&
+      (settings.blockPopups || settings.closeWatchlist || settings.rememberView)
+    );
     if (!shouldRun) {
       stop();
       return;
@@ -831,6 +1021,282 @@
     if (settings.blockPopups) startScanLoop();
     else stopScanLoop();
     syncWatchlistWatcher();
+    syncChartStateWatcher();
+  }
+
+  // ─── Nút đảo vị trí chart (đặt ở giao điểm giữa các chart) ─
+
+  const SWAP_ICON =
+    '<svg class="tvab-swap-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">' +
+    '<path d="M4 8h16" />' +
+    '<path d="m16 4 4 4-4 4" />' +
+    '<path d="M20 16H4" />' +
+    '<path d="m8 12-4 4 4 4" />' +
+    '</svg>';
+
+  let swapButton = null;
+  let swapContext = null;
+  let swapBusy = false;
+  let swapResetTimer = null;
+
+  // Vị trí dọc của nút swap (kéo lên/xuống được), lưu theo từng anchor.
+  const SWAP_POS_KEY = 'tvab_swap_positions';
+  const SWAP_DRAG_THRESHOLD = 4;
+  const SWAP_EDGE_MARGIN = 6;
+  const SWAP_KEY_STEP = 16;
+
+  let swapPositions = {};
+  let swapDrag = null;
+  let swapSuppressClickUntil = 0;
+
+  function getSwapHost() {
+    return document.documentElement || document.body || null;
+  }
+
+  function getSwapAnchor() {
+    return (swapButton && swapButton.dataset.anchor) || 'edge-right';
+  }
+
+  function getSwapViewportHeight() {
+    return window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 0;
+  }
+
+  function clampSwapCenterY(centerY) {
+    const height = (swapButton && swapButton.offsetHeight) || 32;
+    const half = height / 2;
+    const viewportHeight = getSwapViewportHeight();
+    const min = SWAP_EDGE_MARGIN + half;
+    const max = Math.max(min, viewportHeight - SWAP_EDGE_MARGIN - half);
+    return Math.min(max, Math.max(min, centerY));
+  }
+
+  // Truyền centerY để kéo trực tiếp; bỏ trống để áp vị trí đã lưu cho anchor
+  // hiện tại (chưa lưu thì trả về vị trí mặc định của anchor trong CSS).
+  function applySwapPosition(centerY) {
+    if (!swapButton) return;
+    let y = null;
+    if (typeof centerY === 'number' && Number.isFinite(centerY)) {
+      y = clampSwapCenterY(centerY);
+    } else {
+      const saved = swapPositions && swapPositions[getSwapAnchor()];
+      if (typeof saved === 'number' && Number.isFinite(saved)) {
+        y = clampSwapCenterY(saved * getSwapViewportHeight());
+      }
+    }
+    if (y == null) {
+      delete swapButton.dataset.customY;
+      swapButton.style.removeProperty('--tvab-swap-y');
+      return;
+    }
+    swapButton.dataset.customY = '1';
+    swapButton.style.setProperty('--tvab-swap-y', y + 'px');
+  }
+
+  function saveSwapPosition(anchor, centerY) {
+    const viewportHeight = getSwapViewportHeight();
+    if (!anchor || !(viewportHeight > 0) || !Number.isFinite(centerY)) return;
+    const ratio = Math.min(1, Math.max(0, centerY / viewportHeight));
+    swapPositions = Object.assign({}, swapPositions || {}, { [anchor]: ratio });
+    try {
+      if (typeof chrome === 'undefined' || !chrome.storage || !chrome.storage.local) return;
+      const res = chrome.storage.local.set({ [SWAP_POS_KEY]: swapPositions });
+      if (res && typeof res.catch === 'function') res.catch(() => {});
+    } catch {
+      // bỏ qua
+    }
+  }
+
+  function loadSwapPositions() {
+    try {
+      if (typeof chrome === 'undefined' || !chrome.storage || !chrome.storage.local) return;
+      const res = chrome.storage.local.get(SWAP_POS_KEY);
+      if (!res || typeof res.then !== 'function') return;
+      res
+        .then((data) => {
+          const stored = data && data[SWAP_POS_KEY];
+          if (stored && typeof stored === 'object') swapPositions = stored;
+          if (!swapDrag) applySwapPosition();
+        })
+        .catch(() => {});
+    } catch {
+      // bỏ qua
+    }
+  }
+
+  function endSwapDrag() {
+    if (!swapDrag) return;
+    const drag = swapDrag;
+    swapDrag = null;
+    if (swapButton) {
+      swapButton.classList.remove('is-dragging');
+      try {
+        if (
+          typeof swapButton.hasPointerCapture === 'function' &&
+          swapButton.hasPointerCapture(drag.pointerId)
+        ) {
+          swapButton.releasePointerCapture(drag.pointerId);
+        }
+      } catch {
+        // bỏ qua
+      }
+    }
+    if (document.documentElement) document.documentElement.classList.remove('tvab-swap-dragging');
+  }
+
+  function onSwapPointerDown(event) {
+    event.stopPropagation();
+    if (!swapButton || swapBusy || !swapContext) return;
+    if (
+      typeof event.button === 'number' &&
+      event.button !== 0 &&
+      event.pointerType !== 'touch'
+    ) {
+      return;
+    }
+    if (swapDrag) endSwapDrag();
+    const rect = swapButton.getBoundingClientRect();
+    const centerY = rect.top + rect.height / 2;
+    swapDrag = {
+      pointerId: event.pointerId,
+      startClientY: event.clientY,
+      startCenterY: centerY,
+      lastCenterY: centerY,
+      moved: false,
+    };
+    swapSuppressClickUntil = 0;
+    try {
+      swapButton.setPointerCapture(event.pointerId);
+    } catch {
+      // pointer không còn active (hoặc môi trường không hỗ trợ) — bỏ qua
+    }
+  }
+
+  function onSwapPointerMove(event) {
+    if (!swapDrag || event.pointerId !== swapDrag.pointerId) return;
+    const deltaY = event.clientY - swapDrag.startClientY;
+    if (!swapDrag.moved) {
+      if (Math.abs(deltaY) < SWAP_DRAG_THRESHOLD) return;
+      swapDrag.moved = true;
+      if (swapButton) swapButton.classList.add('is-dragging');
+      if (document.documentElement) document.documentElement.classList.add('tvab-swap-dragging');
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    const centerY = clampSwapCenterY(swapDrag.startCenterY + deltaY);
+    swapDrag.lastCenterY = centerY;
+    applySwapPosition(centerY);
+  }
+
+  function onSwapPointerUp(event) {
+    if (!swapDrag || event.pointerId !== swapDrag.pointerId) return;
+    const drag = swapDrag;
+    if (drag.moved) {
+      event.preventDefault();
+      event.stopPropagation();
+      saveSwapPosition(getSwapAnchor(), drag.lastCenterY);
+      // Trình duyệt phát `click` ngay sau khi thả kéo — không để nó kích hoạt swap.
+      swapSuppressClickUntil = Date.now() + 350;
+    }
+    endSwapDrag();
+  }
+
+  function onSwapPointerCancel(event) {
+    if (!swapDrag || event.pointerId !== swapDrag.pointerId) return;
+    endSwapDrag();
+  }
+
+  function onSwapKeyDown(event) {
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+    if (!swapButton || !swapContext) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const rect = swapButton.getBoundingClientRect();
+    const current = rect.top + rect.height / 2;
+    const delta = (event.key === 'ArrowDown' ? 1 : -1) * SWAP_KEY_STEP;
+    const next = clampSwapCenterY(current + delta);
+    applySwapPosition(next);
+    saveSwapPosition(getSwapAnchor(), next);
+  }
+
+  function ensureSwapButton(anchor) {
+    if (!swapButton) {
+      swapButton = document.createElement('button');
+      swapButton.id = 'tvab-swap-btn';
+      swapButton.type = 'button';
+      swapButton.title = 'Swap chart positions — drag up/down to move';
+      swapButton.setAttribute('aria-label', 'Swap chart positions');
+      swapButton.innerHTML = SWAP_ICON;
+      swapButton.addEventListener('pointerdown', onSwapPointerDown);
+      swapButton.addEventListener('pointermove', onSwapPointerMove);
+      swapButton.addEventListener('pointerup', onSwapPointerUp);
+      swapButton.addEventListener('pointercancel', onSwapPointerCancel);
+      swapButton.addEventListener('keydown', onSwapKeyDown);
+      swapButton.addEventListener('dragstart', (event) => event.preventDefault());
+      swapButton.addEventListener('click', onSwapClick);
+    }
+    const nextAnchor = anchor || 'edge-right';
+    if (swapButton.dataset.anchor !== nextAnchor) swapButton.dataset.anchor = nextAnchor;
+    const host = getSwapHost();
+    if (host && swapButton.parentNode !== host) host.appendChild(swapButton);
+    if (!swapDrag) applySwapPosition();
+  }
+
+  function removeSwapButton() {
+    endSwapDrag();
+    if (swapButton && swapButton.parentNode) swapButton.parentNode.removeChild(swapButton);
+  }
+
+  function applyLayoutContext(context) {
+    if (!context || !context.show) {
+      swapContext = null;
+      removeSwapButton();
+      return;
+    }
+    swapContext = context;
+    ensureSwapButton(context.anchor);
+  }
+
+  async function refreshSwapContext() {
+    if (typeof chrome === 'undefined' || !chrome.runtime || !chrome.runtime.sendMessage) return;
+    try {
+      const res = await chrome.runtime.sendMessage({ type: 'TVAB_GET_LAYOUT_CONTEXT' });
+      applyLayoutContext(res && res.context ? res.context : null);
+    } catch {
+      applyLayoutContext(null);
+    }
+  }
+
+  async function onSwapClick(event) {
+    event.preventDefault();
+    event.stopPropagation();
+    if (Date.now() < swapSuppressClickUntil) {
+      swapSuppressClickUntil = 0;
+      return;
+    }
+    if (swapBusy || !swapContext) return;
+    swapBusy = true;
+    if (swapButton) {
+      swapButton.disabled = true;
+      swapButton.classList.add('is-swapping');
+      swapButton.setAttribute('aria-busy', 'true');
+    }
+    try {
+      await chrome.runtime.sendMessage({ type: 'TVAB_SWAP_CHART_POSITIONS' });
+    } catch {
+      // background không phản hồi — bỏ qua
+    }
+    if (swapResetTimer) clearTimeout(swapResetTimer);
+    swapResetTimer = setTimeout(() => {
+      swapResetTimer = null;
+      swapBusy = false;
+      if (swapButton) {
+        swapButton.disabled = false;
+        swapButton.classList.remove('is-swapping');
+        swapButton.removeAttribute('aria-busy');
+      }
+    }, 260);
+    // Phòng khi background không kịp đẩy context mới
+    refreshSwapContext();
   }
 
   // ─── Theo dõi click chủ động của người dùng ───────────────
@@ -876,7 +1342,12 @@
 
   if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.onMessage) {
     chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-      if (!msg || msg.type !== 'TVAB_SCAN_NOW') return;
+      if (!msg) return;
+      if (msg.type === 'TVAB_LAYOUT_CONTEXT') {
+        applyLayoutContext(msg.context);
+        return;
+      }
+      if (msg.type !== 'TVAB_SCAN_NOW') return;
 
       if (!settings.enabled || !active) {
         sendResponse({ ok: false, reason: 'disabled', closed: 0 });
@@ -910,7 +1381,20 @@
     } catch {
       // bỏ qua
     }
+
+    loadSwapPositions();
+    refreshSwapContext();
   }
+
+  window.addEventListener('focus', refreshSwapContext);
+  window.addEventListener('pageshow', refreshSwapContext);
+  window.addEventListener('resize', () => {
+    if (swapDrag || !swapButton || swapButton.dataset.customY !== '1') return;
+    applySwapPosition();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refreshSwapContext();
+  });
 
   bootstrap();
 })();

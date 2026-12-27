@@ -90,7 +90,7 @@
               type="button"
               class="layout-tile"
               id="split2Btn"
-              title="Open 2 TradingView charts side by side (uses Split View in the same window when supported)"
+              title="Open 2 TradingView charts side by side with Chrome Split View (1 window)"
             >
               <span class="tile-graphic tile-graphic--2" aria-hidden="true"><i class="tile-scan"></i></span>
               <span class="tile-name">Split 2</span>
@@ -171,6 +171,16 @@
                 <input class="switch-input" type="checkbox" role="switch" id="watchlistToggle" />
                 <span class="switch" aria-hidden="true"></span>
               </label>
+
+              <label class="row" for="rememberViewToggle">
+                <span class="row-index" aria-hidden="true">04</span>
+                <span class="row-text">
+                  <span class="row-title">Remember chart view</span>
+                  <span class="row-desc">Restore timeframe, zoom &amp; scroll position</span>
+                </span>
+                <input class="switch-input" type="checkbox" role="switch" id="rememberViewToggle" />
+                <span class="switch" aria-hidden="true"></span>
+              </label>
             </div>
           </div>
 
@@ -205,7 +215,7 @@
 
       <footer class="footer">
         <span>Runs local &middot; zero telemetry</span>
-        <span id="version">v1.5.1</span>
+        <span id="version">v1.8.0</span>
       </footer>
 
       <p class="toast" id="toast" role="status" aria-live="polite"></p>

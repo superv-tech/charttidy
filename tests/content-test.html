@@ -38,12 +38,28 @@
       window.__messages = [];
       window.__storageListeners = [];
       window.__testSettings = { enabled: true, blockPopups: true, blockNetwork: true };
+      window.__storageSet = [];
+      window.__swapPositions = null;
 
       window.chrome = window.chrome || {};
       window.chrome.storage = {
         local: {
-          get: () => Promise.resolve({ tvab_settings: window.__testSettings }),
-          set: () => Promise.resolve(),
+          get: (keys) => {
+            const names = Array.isArray(keys) ? keys : [keys];
+            const out = {};
+            if (names.includes('tvab_settings')) out.tvab_settings = window.__testSettings;
+            if (names.includes('tvab_swap_positions') && window.__swapPositions) {
+              out.tvab_swap_positions = window.__swapPositions;
+            }
+            return Promise.resolve(out);
+          },
+          set: (updates) => {
+            window.__storageSet.push(updates);
+            if (updates && updates.tvab_swap_positions) {
+              window.__swapPositions = updates.tvab_swap_positions;
+            }
+            return Promise.resolve();
+          },
         },
         session: {
           get: () => Promise.resolve({}),
@@ -361,6 +377,112 @@
           !document.documentElement.classList.contains('tvab-active'),
           document.documentElement.className
         );
+
+        // Test 13: nút đảo vị trí chart hiện đúng anchor tại giao điểm 2 chart,
+        // đổi anchor cho lưới 2×2, click gửi yêu cầu swap và ẩn khi về 1 chart.
+        if (window.__onMessage) {
+          window.__onMessage(
+            {
+              type: 'TVAB_LAYOUT_CONTEXT',
+              context: { mode: 'split-view', side: 'left', anchor: 'edge-right', show: true },
+            },
+            {},
+            () => {}
+          );
+        }
+        const swapEdge = document.getElementById('tvab-swap-btn');
+        check(
+          't13_swap_button_edge',
+          !!swapEdge && swapEdge.dataset.anchor === 'edge-right',
+          swapEdge ? swapEdge.dataset.anchor : 'missing'
+        );
+
+        if (window.__onMessage) {
+          window.__onMessage(
+            {
+              type: 'TVAB_LAYOUT_CONTEXT',
+              context: { mode: 'windows', slot: 0, count: 4, anchor: 'corner-br', show: true },
+            },
+            {},
+            () => {}
+          );
+        }
+        const swapCorner = document.getElementById('tvab-swap-btn');
+        check(
+          't13_swap_button_corner',
+          !!swapCorner && swapCorner.dataset.anchor === 'corner-br',
+          swapCorner ? swapCorner.dataset.anchor : 'missing'
+        );
+
+        // Test 13b: giữ nút và kéo lên/xuống → đổi vị trí dọc (data-custom-y +
+        // --tvab-swap-y), lưu vào storage, không kích hoạt swap; click ngay sau
+        // khi thả kéo (trình duyệt tự phát) bị chặn.
+        if (swapCorner) {
+          const swapMsgCount = () =>
+            window.__messages.filter((m) => m.type === 'TVAB_SWAP_CHART_POSITIONS').length;
+          const beforeDragSwap = swapMsgCount();
+          const rect = swapCorner.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+          const firePointer = (type, y, buttons) =>
+            swapCorner.dispatchEvent(
+              new PointerEvent(type, {
+                bubbles: true,
+                cancelable: true,
+                pointerId: 31,
+                pointerType: 'mouse',
+                isPrimary: true,
+                button: 0,
+                buttons: buttons,
+                clientX: cx,
+                clientY: y,
+              })
+            );
+          firePointer('pointerdown', cy, 1);
+          firePointer('pointermove', cy - 48, 1);
+          const draggingClass = swapCorner.classList.contains('is-dragging');
+          const htmlDragging = document.documentElement.classList.contains('tvab-swap-dragging');
+          firePointer('pointerup', cy - 48, 0);
+          swapCorner.dispatchEvent(
+            new MouseEvent('click', { bubbles: true, cancelable: true, clientX: cx, clientY: cy - 48 })
+          );
+          const customY = swapCorner.style.getPropertyValue('--tvab-swap-y');
+          const savedRatio =
+            window.__swapPositions && typeof window.__swapPositions['corner-br'] === 'number'
+              ? window.__swapPositions['corner-br']
+              : null;
+          check(
+            't13_swap_drag_moves_vertical',
+            swapCorner.dataset.customY === '1' && !!customY,
+            customY || 'missing'
+          );
+          check(
+            't13_swap_drag_state_cleanup',
+            draggingClass &&
+              htmlDragging &&
+              !swapCorner.classList.contains('is-dragging') &&
+              !document.documentElement.classList.contains('tvab-swap-dragging')
+          );
+          check(
+            't13_swap_drag_no_swap_on_release_click',
+            swapMsgCount() === beforeDragSwap,
+            'swaps=' + (swapMsgCount() - beforeDragSwap)
+          );
+          check('t13_swap_drag_saved_storage', savedRatio !== null, JSON.stringify(window.__swapPositions));
+        }
+
+        // Click thường (không kéo) sau đó vẫn phải swap như cũ.
+        if (swapCorner) swapCorner.click();
+        check(
+          't13_swap_click_message',
+          window.__messages.some((m) => m.type === 'TVAB_SWAP_CHART_POSITIONS')
+        );
+
+        if (window.__onMessage) {
+          window.__onMessage({ type: 'TVAB_LAYOUT_CONTEXT', context: { mode: null } }, {}, () => {});
+        }
+        check('t13_swap_button_hidden', !document.getElementById('tvab-swap-btn'));
+
         finish();
       }, 12100);
     </script>

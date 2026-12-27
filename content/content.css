@@ -4,6 +4,106 @@ html.tvab-active [data-tvab-hidden="1"] {
 }
 
 /*
+ * Nút đảo vị trí chart — đặt đúng giao điểm giữa các chart:
+ *  - Split View / 2 cửa sổ: giữa cạnh phải pane trái (anchor edge-right)
+ *  - Lưới 2×2: góc dưới-phải cửa sổ trên-trái (anchor corner-br)
+ * Style theo token của DESIGN_SYSTEM.md: vuông góc cạnh, hairline, accent cyan.
+ */
+#tvab-swap-btn {
+  all: initial;
+  box-sizing: border-box;
+  position: fixed !important;
+  z-index: 2147483000 !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #343435;
+  border-radius: 0;
+  background: rgba(29, 29, 31, 0.94);
+  color: #84e0f7;
+  cursor: grab;
+  pointer-events: auto;
+  user-select: none;
+  touch-action: none;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: background-color 140ms cubic-bezier(0.22, 0.8, 0.28, 1),
+    border-color 140ms cubic-bezier(0.22, 0.8, 0.28, 1),
+    color 140ms cubic-bezier(0.22, 0.8, 0.28, 1);
+}
+
+#tvab-swap-btn[data-anchor="edge-right"] {
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+}
+
+#tvab-swap-btn[data-anchor="corner-br"] {
+  right: 6px;
+  bottom: 6px;
+}
+
+/* Vị trí dọc tùy chỉnh (kéo lên/xuống) — đè vị trí mặc định của anchor */
+#tvab-swap-btn[data-custom-y="1"] {
+  top: var(--tvab-swap-y, 50%);
+  bottom: auto;
+  transform: translateY(-50%);
+}
+
+#tvab-swap-btn:hover {
+  background: #242628;
+  border-color: rgba(132, 224, 247, 0.38);
+  color: #a9ecff;
+}
+
+#tvab-swap-btn:active {
+  background: #2a2c2f;
+}
+
+#tvab-swap-btn.is-dragging {
+  cursor: grabbing;
+  background: #2a2c2f;
+  border-color: rgba(132, 224, 247, 0.55);
+  color: #a9ecff;
+}
+
+html.tvab-swap-dragging,
+html.tvab-swap-dragging * {
+  cursor: grabbing !important;
+  user-select: none !important;
+}
+
+#tvab-swap-btn:focus-visible {
+  outline: 2px solid #9be8fb;
+  outline-offset: 2px;
+}
+
+#tvab-swap-btn[disabled] {
+  cursor: default;
+}
+
+#tvab-swap-btn .tvab-swap-icon {
+  display: block;
+  pointer-events: none;
+  transition: transform 220ms cubic-bezier(0.22, 0.8, 0.28, 1);
+}
+
+#tvab-swap-btn.is-swapping .tvab-swap-icon {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #tvab-swap-btn,
+  #tvab-swap-btn .tvab-swap-icon {
+    transition: none !important;
+  }
+}
+
+/*
  * ChartTidy — ẩn ngay popup khuyến mãi trước khi JS kịp xử lý.
  * Chỉ áp dụng khi extension bật (content script thêm class .tvab-active trên <html>),
  * nên tắt extension là mọi thứ trở lại bình thường.

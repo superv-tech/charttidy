@@ -7,6 +7,7 @@ const DEFAULTS = {
   blockPopups: true,
   blockNetwork: true,
   closeWatchlist: true,
+  rememberView: true,
 };
 
 const el = {
@@ -14,6 +15,7 @@ const el = {
   popupsToggle: document.getElementById('popupsToggle'),
   networkToggle: document.getElementById('networkToggle'),
   watchlistToggle: document.getElementById('watchlistToggle'),
+  rememberViewToggle: document.getElementById('rememberViewToggle'),
   featureList: document.getElementById('featureList'),
   statusBadge: document.getElementById('statusBadge'),
   statusText: document.getElementById('statusText'),
@@ -70,10 +72,12 @@ function render() {
   el.popupsToggle.checked = settings.blockPopups;
   el.networkToggle.checked = settings.blockNetwork;
   if (el.watchlistToggle) el.watchlistToggle.checked = settings.closeWatchlist;
+  if (el.rememberViewToggle) el.rememberViewToggle.checked = settings.rememberView;
 
   el.popupsToggle.disabled = !settings.enabled;
   el.networkToggle.disabled = !settings.enabled;
   if (el.watchlistToggle) el.watchlistToggle.disabled = !settings.enabled;
+  if (el.rememberViewToggle) el.rememberViewToggle.disabled = !settings.enabled;
 
   el.statusBadge.classList.toggle('is-on', settings.enabled);
   el.statusBadge.classList.toggle('is-off', !settings.enabled);
@@ -124,6 +128,61 @@ function cellsKey(cells) {
     .join('|');
 }
 
+function sanitizeWindowBounds(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const left = Number(raw.left);
+  const top = Number(raw.top);
+  const width = Number(raw.width);
+  const height = Number(raw.height);
+  if (![left, top, width, height].every(Number.isFinite)) return null;
+  if (width < 200 || height < 150) return null;
+  return {
+    left: Math.round(left),
+    top: Math.round(top),
+    width: Math.round(width),
+    height: Math.round(height),
+  };
+}
+
+function sanitizeCellState(raw, fallbackSymbol) {
+  if (!raw || typeof raw !== 'object') return null;
+  const symbol = String(raw.symbol || fallbackSymbol || '')
+    .trim()
+    .toUpperCase();
+  if (!symbol) return null;
+  const state = {
+    v: 1,
+    symbol,
+    interval:
+      raw.interval != null && String(raw.interval).trim() ? String(raw.interval).trim() : '60',
+  };
+  if (raw.visible && typeof raw.visible === 'object') {
+    const from = Number(raw.visible.from);
+    const to = Number(raw.visible.to);
+    if (Number.isFinite(from) && Number.isFinite(to) && from > 0 && to > from) {
+      state.visible = { from, to };
+    }
+  }
+  const barSpacing = Number(raw.barSpacing);
+  if (Number.isFinite(barSpacing) && barSpacing > 0) state.barSpacing = barSpacing;
+  const rightOffset = Number(raw.rightOffset);
+  if (Number.isFinite(rightOffset)) state.rightOffset = rightOffset;
+  const chartType = Number(raw.chartType);
+  if (Number.isInteger(chartType) && chartType >= 0 && chartType <= 20) {
+    state.chartType = chartType;
+  }
+  const ratio = Number(raw.priceToBarRatio);
+  if (Number.isFinite(ratio) && ratio > 0) state.priceToBarRatio = ratio;
+  if (typeof raw.priceToBarRatioLocked === 'boolean') {
+    state.priceToBarRatioLocked = raw.priceToBarRatioLocked;
+  }
+  const chartWidth = Number(raw.chartWidth);
+  if (Number.isFinite(chartWidth) && chartWidth > 0) state.chartWidth = chartWidth;
+  const updatedAt = Number(raw.updatedAt);
+  if (Number.isFinite(updatedAt) && updatedAt > 0) state.updatedAt = updatedAt;
+  return state;
+}
+
 function sanitizeSavedLayouts(raw) {
   if (!Array.isArray(raw)) return [];
   const result = [];
@@ -131,13 +190,17 @@ function sanitizeSavedLayouts(raw) {
     if (!item || !Array.isArray(item.cells)) continue;
     const cells = item.cells
       .filter((cell) => cell && typeof cell.symbol === 'string' && cell.symbol.trim())
-      .map((cell) => ({
-        symbol: cell.symbol.trim().toUpperCase(),
-        interval:
+      .map((cell) => {
+        const symbol = cell.symbol.trim().toUpperCase();
+        const interval =
           cell.interval != null && String(cell.interval).trim()
             ? String(cell.interval).trim()
-            : '60',
-      }))
+            : '60';
+        const normalized = { symbol, interval };
+        const state = sanitizeCellState(cell.state, symbol);
+        if (state && state.symbol === symbol) normalized.state = state;
+        return normalized;
+      })
       .slice(0, 4);
     if (cells.length !== 2 && cells.length !== 4) continue;
     const name =
@@ -395,13 +458,22 @@ async function onSaveCurrentLayout() {
       return;
     }
 
-    const cells = rawCells.map((cell) => ({
-      symbol: String(cell.symbol || '').trim().toUpperCase(),
-      interval:
+    const windowBoundsList = [];
+    const cells = rawCells.map((cell, index) => {
+      const symbol = String(cell.symbol || '').trim().toUpperCase();
+      const interval =
         cell.interval != null && String(cell.interval).trim()
           ? String(cell.interval).trim()
-          : '60',
-    }));
+          : '60';
+      const normalized = { symbol, interval };
+      const state = sanitizeCellState(cell.state, symbol);
+      if (state && state.symbol === symbol) {
+        state.updatedAt = Date.now();
+        normalized.state = state;
+      }
+      windowBoundsList[index] = sanitizeWindowBounds(cell.windowBounds);
+      return normalized;
+    });
     if (savedLayouts.some((layout) => cellsKey(layout.cells) === cellsKey(cells))) {
       showToast('This layout is already saved.');
       return;
@@ -417,7 +489,13 @@ async function onSaveCurrentLayout() {
       createdAt: Date.now(),
     };
     const next = [layout, ...savedLayouts];
-    await chrome.storage.local.set({ [LAYOUTS_KEY]: next });
+    const storageUpdate = { [LAYOUTS_KEY]: next };
+    windowBoundsList.forEach((bounds, index) => {
+      if (bounds) {
+        storageUpdate[`tvab_layout_window_state::${layout.id}::${index}`] = bounds;
+      }
+    });
+    await chrome.storage.local.set(storageUpdate);
     savedLayouts = next;
     renderSavedLayouts();
     showToast('Layout saved.');
@@ -470,6 +548,17 @@ async function onDeleteLayout(layout) {
   renderSavedLayouts();
   try {
     await chrome.storage.local.set({ [LAYOUTS_KEY]: next });
+    // Dọn state view đã lưu riêng cho layout này
+    const stateKeys = [];
+    for (let i = 0; i < 4; i++) {
+      stateKeys.push(`tvab_layout_state::${layout.id}::${i}`);
+      stateKeys.push(`tvab_layout_window_state::${layout.id}::${i}`);
+    }
+    try {
+      await chrome.storage.local.remove(stateKeys);
+    } catch {
+      // bỏ qua
+    }
     showToast('Layout deleted.');
   } catch {
     savedLayouts = previous;
@@ -655,6 +744,12 @@ el.networkToggle.addEventListener('change', () => {
 if (el.watchlistToggle) {
   el.watchlistToggle.addEventListener('change', () => {
     saveSettings({ closeWatchlist: el.watchlistToggle.checked });
+  });
+}
+
+if (el.rememberViewToggle) {
+  el.rememberViewToggle.addEventListener('change', () => {
+    saveSettings({ rememberView: el.rememberViewToggle.checked });
   });
 }
 

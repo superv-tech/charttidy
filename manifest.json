@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "ChartTidy",
   "short_name": "ChartTidy",
-  "version": "1.5.1",
+  "version": "1.8.0",
   "minimum_chrome_version": "105",
   "description": "Blocks promo popups, ads and trackers, with chart layouts and watchlist cleanup for TradingView web.",
   "icons": {

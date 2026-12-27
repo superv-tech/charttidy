@@ -13,6 +13,11 @@ const STATS_KEY = 'tvab_stats';
 const TAB_COUNTS_KEY = 'tvab_tab_counts';
 const SPLIT_WINDOWS_KEY = 'tvab_split_windows';
 const OPEN_LAYOUT_REGISTRY_KEY = 'tvab_open_layout_registry';
+const CHART_STATES_PREFIX = 'tvab_chart_state::';
+const LAYOUT_STATES_PREFIX = 'tvab_layout_state::';
+const LAYOUT_WINDOW_STATES_PREFIX = 'tvab_layout_window_state::';
+const LAYOUT_STATE_SEP = '::';
+const SAVED_LAYOUTS_KEY = 'tvab_saved_layouts';
 
 const SPLIT_ALLOWED_COUNTS = [2, 4];
 // Mã mặc định cho các cửa sổ chart mới khi người dùng chưa có đủ tab TradingView đang mở.
@@ -28,6 +33,7 @@ const DEFAULTS = {
   blockPopups: true,
   blockNetwork: true,
   closeWatchlist: true,
+  rememberView: true,
 };
 
 const BADGE_COLOR = '#ef5350';
@@ -412,6 +418,279 @@ async function splitChartsInWindow(context) {
   return { count: 2, already: false, focusWindowId: win.id };
 }
 
+// ─── Swap chart positions (junction button) ────────────────
+
+// Tìm cặp tab TradingView đang ở Split View trong cùng cửa sổ.
+async function getSplitPairForTab(tab) {
+  if (!tab || typeof tab.splitViewId !== 'number' || tab.splitViewId === -1) return null;
+  let tabs = [];
+  try {
+    tabs = await chrome.tabs.query({ windowId: tab.windowId });
+  } catch {
+    return null;
+  }
+  const pair = tabs
+    .filter((item) => item.splitViewId === tab.splitViewId && typeof item.id === 'number')
+    .sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
+  if (pair.length !== 2) return null;
+  if (!pair.every((item) => isTvChartUrl(item.url))) return null;
+  return pair;
+}
+
+// Tìm vị trí (slot) của một cửa sổ chart trong lưới 2×1 / 2×2 do extension tạo.
+async function getWindowsSlotForWindow(windowId) {
+  if (typeof windowId !== 'number') return null;
+
+  const trackedIds = await getTrackedSplitWindowIds();
+  const trackedWindows = await resolveTrackedWindows(trackedIds);
+  if (trackedWindows.length >= 2) {
+    const ordered = trackedIds
+      .map((id) => trackedWindows.find((win) => win.id === id))
+      .filter(Boolean);
+    const slot = ordered.findIndex((win) => win.id === windowId);
+    if (slot >= 0 && (ordered.length === 2 || ordered.length === 4)) {
+      return {
+        source: 'tracked',
+        windowIds: ordered.map((win) => win.id),
+        slot,
+        count: ordered.length,
+      };
+    }
+  }
+
+  const registry = await getLayoutRegistry();
+  for (const entry of registry) {
+    if (!entry || entry.mode !== 'windows') continue;
+    const resolved = await resolveRegistryEntry(entry);
+    if (!resolved || !Array.isArray(resolved.windowIds)) continue;
+    const slot = resolved.windowIds.indexOf(windowId);
+    if (slot >= 0 && (resolved.windowIds.length === 2 || resolved.windowIds.length === 4)) {
+      return {
+        source: 'registry',
+        windowIds: resolved.windowIds.slice(),
+        slot,
+        count: resolved.windowIds.length,
+      };
+    }
+  }
+
+  return null;
+}
+
+// Ngữ cảnh để content script vẽ nút đảo vị trí đúng cạnh / đúng cửa sổ.
+async function getLayoutContextForTab(tabOrId) {
+  let tab = tabOrId;
+  if (typeof tabOrId === 'number') {
+    try {
+      tab = await chrome.tabs.get(tabOrId);
+    } catch {
+      return { mode: null };
+    }
+  }
+  if (!tab || typeof tab.id !== 'number' || !isTvChartUrl(tab.url)) return { mode: null };
+
+  const pair = supportsSplitViewApi() ? await getSplitPairForTab(tab) : null;
+  if (pair) {
+    const side = pair[0].id === tab.id ? 'left' : 'right';
+    return {
+      mode: 'split-view',
+      side,
+      anchor: 'edge-right',
+      show: side === 'left',
+    };
+  }
+
+  const slotInfo = await getWindowsSlotForWindow(tab.windowId);
+  if (slotInfo) {
+    const show = slotInfo.slot === 0;
+    return {
+      mode: 'windows',
+      slot: slotInfo.slot,
+      count: slotInfo.count,
+      anchor: slotInfo.count === 2 ? 'edge-right' : 'corner-br',
+      show,
+    };
+  }
+
+  return { mode: null };
+}
+
+async function notifyLayoutContextForTab(tab) {
+  if (!tab || typeof tab.id !== 'number' || !isTvChartUrl(tab.url)) return;
+  let context = { mode: null };
+  try {
+    context = await getLayoutContextForTab(tab);
+  } catch {
+    context = { mode: null };
+  }
+  try {
+    await chrome.tabs.sendMessage(tab.id, { type: 'TVAB_LAYOUT_CONTEXT', context });
+  } catch {
+    // tab chưa có content script (chưa reload) — bỏ qua
+  }
+}
+
+async function refreshLayoutContexts(windowIds) {
+  const ids = (Array.isArray(windowIds) ? windowIds : [windowIds]).filter(
+    (id, index, arr) => typeof id === 'number' && arr.indexOf(id) === index
+  );
+  for (const windowId of ids) {
+    let tabs = [];
+    try {
+      tabs = await chrome.tabs.query({ windowId });
+    } catch {
+      continue;
+    }
+    await Promise.all(tabs.map((tab) => notifyLayoutContextForTab(tab)));
+  }
+}
+
+// Đảo trái/phải 2 pane trong Chrome Split View:
+// unsplit → đưa tab phải lên trước (pane trái luôn là tab có index nhỏ hơn)
+// → createSplit để ghép lại theo thứ tự mới.
+async function swapSplitViewPanes(tab) {
+  if (typeof chrome.tabs.unsplit !== 'function') return { ok: false, reason: 'unsupported' };
+  if (typeof chrome.tabs.createSplit !== 'function') return { ok: false, reason: 'unsupported' };
+
+  const pair = await getSplitPairForTab(tab);
+  if (!pair) return { ok: false, reason: 'not-split' };
+  const [leftTab, rightTab] = pair;
+  const splitViewId = leftTab.splitViewId;
+
+  let activeTabId = null;
+  try {
+    const [active] = await chrome.tabs.query({ windowId: tab.windowId, active: true });
+    if (active && typeof active.id === 'number') activeTabId = active.id;
+  } catch {
+    // bỏ qua
+  }
+
+  try {
+    await chrome.tabs.unsplit(splitViewId);
+  } catch (err) {
+    console.warn('[TVAB] Could not unsplit for swap:', err);
+    return { ok: false, reason: 'unsplit-failed' };
+  }
+
+  try {
+    const [leftNow, rightNow] = await Promise.all([
+      chrome.tabs.get(leftTab.id),
+      chrome.tabs.get(rightTab.id),
+    ]);
+    // Đưa tab phải lên trước tab trái để nó thành pane trái sau khi ghép lại.
+    if ((rightNow.index ?? 0) > (leftNow.index ?? 0)) {
+      await chrome.tabs.move(rightTab.id, { index: leftNow.index });
+    }
+    await chrome.tabs.createSplit([rightTab.id, leftTab.id]);
+    if (activeTabId != null) {
+      try {
+        await chrome.tabs.update(activeTabId, { active: true });
+      } catch {
+        // bỏ qua
+      }
+    }
+    return { ok: true, windowId: tab.windowId, tabIds: [rightTab.id, leftTab.id] };
+  } catch (err) {
+    console.warn('[TVAB] Could not re-split after swap:', err);
+    // Cố gắng ghép lại đúng thứ tự cũ để không để người dùng bị tách rời 2 tab.
+    try {
+      const restored = await Promise.all([
+        chrome.tabs.get(leftTab.id),
+        chrome.tabs.get(rightTab.id),
+      ]);
+      restored.sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
+      await chrome.tabs.createSplit(restored.map((item) => item.id));
+    } catch {
+      // bỏ qua
+    }
+    return { ok: false, reason: 'create-split-failed' };
+  }
+}
+
+// Đảo vị trí các cửa sổ chart trong lưới 2×1 / 2×2:
+// đảo ngược thứ tự slot (2 cửa sổ: trái↔phải; 4 cửa sổ: chéo góc 0↔3, 1↔2)
+// bằng cách hoán đổi bounds của cửa sổ, giữ nguyên nội dung chart đang load.
+async function swapWindowPositions(windowId) {
+  const slotInfo = await getWindowsSlotForWindow(windowId);
+  if (!slotInfo || !Array.isArray(slotInfo.windowIds)) {
+    return { ok: false, reason: 'no-slot' };
+  }
+  const ids = slotInfo.windowIds.slice();
+  const count = ids.length;
+  if (count !== 2 && count !== 4) return { ok: false, reason: 'bad-count' };
+
+  const geometry = [];
+  for (const id of ids) {
+    try {
+      const win = await chrome.windows.get(id);
+      geometry.push({
+        id,
+        left: win.left,
+        top: win.top,
+        width: win.width,
+        height: win.height,
+      });
+    } catch {
+      return { ok: false, reason: 'window-missing' };
+    }
+  }
+
+  await Promise.all(
+    ids.map((id, index) => {
+      const target = geometry[count - 1 - index];
+      return chrome.windows
+        .update(id, {
+          state: 'normal',
+          left: target.left,
+          top: target.top,
+          width: target.width,
+          height: target.height,
+        })
+        .catch((err) => {
+          console.warn('[TVAB] Could not swap window bounds:', err);
+        });
+    })
+  );
+
+  const newIds = ids.slice().reverse();
+  const sameSet = (list) =>
+    Array.isArray(list) &&
+    list.length === ids.length &&
+    list.every((id) => ids.includes(id));
+
+  const trackedIds = await getTrackedSplitWindowIds();
+  if (sameSet(trackedIds)) {
+    await setTrackedSplitWindowIds(newIds);
+  }
+
+  const registry = await getLayoutRegistry();
+  let registryChanged = false;
+  let swappedLayoutId = null;
+  const updatedRegistry = registry.map((entry) => {
+    if (entry && entry.mode === 'windows' && sameSet(entry.windowIds)) {
+      registryChanged = true;
+      if (entry.layoutId) swappedLayoutId = entry.layoutId;
+      return { ...entry, windowIds: entry.windowIds.slice().reverse() };
+    }
+    return entry;
+  });
+  if (registryChanged) await setLayoutRegistry(updatedRegistry);
+
+  // Lưu lại bounds thực tế theo đúng thứ tự slot sau khi đảo để lần mở layout sau khôi phục đúng.
+  if (swappedLayoutId) {
+    for (let i = 0; i < newIds.length; i++) {
+      try {
+        const win = await chrome.windows.get(newIds[i]);
+        const bounds = sanitizeWindowBounds(win);
+        if (bounds) await saveLayoutWindowBounds(swappedLayoutId, i, bounds);
+      } catch {
+        // ignore
+      }
+    }
+  }
+  return { ok: true, windowIds: newIds };
+}
+
 // ─── Saved chart layouts ──────────────────────────────────
 
 function normalizeCells(rawCells) {
@@ -422,7 +701,10 @@ function normalizeCells(rawCells) {
     const symbol = cell.symbol.trim().toUpperCase();
     if (!symbol) continue;
     const rawInterval = cell.interval != null ? String(cell.interval).trim() : '';
-    cells.push({ symbol, interval: rawInterval || '60' });
+    const normalized = { symbol, interval: rawInterval || '60' };
+    const state = sanitizeChartState(cell.state);
+    if (state && state.symbol === symbol) normalized.state = state;
+    cells.push(normalized);
     if (cells.length >= 4) break;
   }
   return cells;
@@ -537,8 +819,1045 @@ function readChartStateFromPage() {
   return { symbol, interval: normalizeInterval(rawInterval) };
 }
 
+function normalizeChartSymbol(value) {
+  return String(value || '').trim().toUpperCase();
+}
+
+function sanitizeChartState(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const symbol = normalizeChartSymbol(raw.symbol);
+  if (!symbol) return null;
+
+  const interval =
+    raw.interval != null && String(raw.interval).trim() ? String(raw.interval).trim() : '60';
+  const state = { v: 1, symbol, interval };
+
+  if (raw.visible && typeof raw.visible === 'object') {
+    const from = Number(raw.visible.from);
+    const to = Number(raw.visible.to);
+    if (Number.isFinite(from) && Number.isFinite(to) && from > 0 && to > from) {
+      state.visible = { from, to };
+    }
+  }
+
+  const barSpacing = Number(raw.barSpacing);
+  if (Number.isFinite(barSpacing) && barSpacing > 0) state.barSpacing = barSpacing;
+
+  const chartWidth = Number(raw.chartWidth);
+  if (Number.isFinite(chartWidth) && chartWidth > 0) state.chartWidth = chartWidth;
+
+  const rightOffset = Number(raw.rightOffset);
+  if (Number.isFinite(rightOffset)) state.rightOffset = rightOffset;
+
+  const chartType = Number(raw.chartType);
+  if (Number.isInteger(chartType) && chartType >= 0 && chartType <= 20) {
+    state.chartType = chartType;
+  }
+
+  const ratio = Number(raw.priceToBarRatio);
+  if (Number.isFinite(ratio) && ratio > 0) state.priceToBarRatio = ratio;
+
+  if (typeof raw.priceToBarRatioLocked === 'boolean') {
+    state.priceToBarRatioLocked = raw.priceToBarRatioLocked;
+  }
+
+  const updatedAt = Number(raw.updatedAt);
+  if (Number.isFinite(updatedAt) && updatedAt > 0) state.updatedAt = updatedAt;
+
+  return state;
+}
+
+// Runs in the page's MAIN world (has access to window.TradingViewApi).
+// Captures symbol/interval plus the viewport state (visible range, zoom, pan, scale).
+function readChartStateMain() {
+  const clean = (value) => (value || '').replace(/\s+/g, ' ').trim();
+
+  const normalizeInterval = (raw) => {
+    const s = clean(raw);
+    if (!s) return '';
+    const short = s.match(/^(\d+)\s*([smhdwSMHDW])$/);
+    if (short) {
+      const n = Number(short[1]);
+      const u = short[2];
+      if (u === 'm') return String(n);
+      if (u === 'M') return n === 1 ? 'M' : `${n}M`;
+      if (u === 'h' || u === 'H') return String(n * 60);
+      if (u === 'd' || u === 'D') return n === 1 ? 'D' : `${n}D`;
+      if (u === 'w' || u === 'W') return n === 1 ? 'W' : `${n}W`;
+      if (u === 's' || u === 'S') return `${n}S`;
+    }
+    const human = s.toLowerCase().match(/^(\d+)\s*(second|minute|hour|day|week|month|year)s?$/);
+    if (human) {
+      const n = Number(human[1]);
+      const unit = human[2];
+      if (unit === 'second') return `${n}S`;
+      if (unit === 'minute') return String(n);
+      if (unit === 'hour') return String(n * 60);
+      if (unit === 'day') return n === 1 ? 'D' : `${n}D`;
+      if (unit === 'week') return n === 1 ? 'W' : `${n}W`;
+      if (unit === 'month') return n === 1 ? 'M' : `${n}M`;
+      if (unit === 'year') return `${n * 12}M`;
+    }
+    if (/^\d+$/.test(s)) return s;
+    if (/^(D|W|M)$/i.test(s)) return s.toUpperCase();
+    return '';
+  };
+
+  try {
+    const api = window.TradingViewApi;
+    const chart =
+      api && api._activeChartWidgetWV && typeof api._activeChartWidgetWV.value === 'function'
+        ? api._activeChartWidgetWV.value()
+        : null;
+    if (!chart || !chart._chartWidget || typeof chart.symbol !== 'function') return null;
+
+    const symbol = clean(chart.symbol()).toUpperCase();
+    if (!symbol) return null;
+
+    const rawResolution = typeof chart.resolution === 'function' ? chart.resolution() : '';
+    const interval = normalizeInterval(rawResolution) || '60';
+
+    let model = null;
+    try {
+      model = chart._chartWidget.model();
+    } catch {
+      model = null;
+    }
+
+    let timeScale = null;
+    try {
+      if (model && typeof model.timeScale === 'function') timeScale = model.timeScale();
+      if (!timeScale && chart.getTimeScale) timeScale = chart.getTimeScale();
+    } catch {
+      timeScale = null;
+    }
+
+    const state = { v: 1, symbol, interval };
+
+    try {
+      const range = chart.getVisibleRange();
+      if (range) {
+        const from = Number(range.from);
+        const to = Number(range.to);
+        if (Number.isFinite(from) && Number.isFinite(to) && from > 0 && to > from) {
+          state.visible = { from, to };
+        }
+      }
+    } catch {
+      // ignore
+    }
+
+    try {
+      const spacing = Number(timeScale && timeScale.barSpacing && timeScale.barSpacing());
+      if (Number.isFinite(spacing) && spacing > 0) state.barSpacing = spacing;
+    } catch {
+      // ignore
+    }
+
+    try {
+      const width = Number(timeScale && typeof timeScale.width === 'function' && timeScale.width());
+      if (Number.isFinite(width) && width > 0) state.chartWidth = width;
+    } catch {
+      // ignore
+    }
+
+    try {
+      const offset = Number(timeScale && timeScale.rightOffset && timeScale.rightOffset());
+      if (Number.isFinite(offset)) state.rightOffset = offset;
+    } catch {
+      // ignore
+    }
+
+    try {
+      const type = Number(chart.chartType && chart.chartType());
+      if (Number.isInteger(type) && type >= 0) state.chartType = type;
+    } catch {
+      // ignore
+    }
+
+    try {
+      const ratio = Number(chart.getPriceToBarRatio && chart.getPriceToBarRatio());
+      if (Number.isFinite(ratio) && ratio > 0) state.priceToBarRatio = ratio;
+    } catch {
+      // ignore
+    }
+
+    try {
+      const locked = chart.isPriceToBarRatioLocked && chart.isPriceToBarRatioLocked();
+      if (typeof locked === 'boolean') state.priceToBarRatioLocked = locked;
+    } catch {
+      // ignore
+    }
+
+    return { symbol, interval, state };
+  } catch {
+    return null;
+  }
+}
+
+// Runs in the page's MAIN world. Keeps the chart viewport in sync with the
+// extension: restores a stored state on load, then watches for timeframe,
+// zoom, pan, chart type and price-scale changes and reports them back.
+function installChartBridge() {
+  if (window.__CHARTTIDY_BRIDGE__ && typeof window.__CHARTTIDY_BRIDGE__.enable === 'function') {
+    try {
+      window.__CHARTTIDY_BRIDGE__.enable();
+    } catch {
+      // ignore
+    }
+    return;
+  }
+
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const normalizeSymbol = (value) => String(value || '').trim().toUpperCase();
+  const safeSymbol = (chart) => {
+    try {
+      return normalizeSymbol(chart && typeof chart.symbol === 'function' ? chart.symbol() : '');
+    } catch {
+      return '';
+    }
+  };
+  const safeResolution = (chart) => {
+    try {
+      return String(chart && typeof chart.resolution === 'function' ? chart.resolution() : '').trim();
+    } catch {
+      return '';
+    }
+  };
+  const post = (type, extra) => {
+    try {
+      window.postMessage(Object.assign({ source: 'charttidy', type }, extra || {}), '*');
+    } catch {
+      // ignore
+    }
+  };
+
+  let enabled = true;
+  let phase = 'idle'; // idle | wait-chart | await-restore | restoring | polling
+  let pollTimer = null;
+  let restoreWaitTimer = null;
+  let emitTimer = null;
+  let pendingKey = '';
+  let lastEmittedKey = '';
+  let lastSnapshotKey = '';
+  let nudgeTimer = null;
+  let applying = false;
+  let guardState = null;
+  let guardUntil = 0;
+  let guardChecks = 0;
+
+  function getChart() {
+    try {
+      const api = window.TradingViewApi;
+      const chart =
+        api && api._activeChartWidgetWV && typeof api._activeChartWidgetWV.value === 'function'
+          ? api._activeChartWidgetWV.value()
+          : null;
+      if (!chart || !chart._chartWidget) return null;
+      return chart;
+    } catch {
+      return null;
+    }
+  }
+
+  function getModel(chart) {
+    try {
+      return chart && chart._chartWidget ? chart._chartWidget.model() : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function getTimeScale(chart) {
+    try {
+      const model = getModel(chart);
+      if (model && typeof model.timeScale === 'function') {
+        const ts = model.timeScale();
+        if (ts) return ts;
+      }
+      if (chart && chart.getTimeScale) return chart.getTimeScale();
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  function barsReady(model) {
+    try {
+      if (!model) return false;
+      const bars = model.mainSeries().bars();
+      const last = bars.lastIndex();
+      if (!(last >= 0)) return false;
+      const value = bars.valueAt(last);
+      if (!value) return false;
+      const time = Array.isArray(value) ? Number(value[0]) : Number(value.time);
+      return Number.isFinite(time) && time > 0;
+    } catch {
+      return false;
+    }
+  }
+
+  function readState() {
+    try {
+      const chart = getChart();
+      if (!chart) return null;
+      const symbol = safeSymbol(chart);
+      if (!symbol) return null;
+      const interval = safeResolution(chart) || '60';
+      const state = { v: 1, symbol, interval };
+      try {
+        const range = chart.getVisibleRange();
+        if (range) {
+          const from = Number(range.from);
+          const to = Number(range.to);
+          if (Number.isFinite(from) && Number.isFinite(to) && from > 0 && to > from) {
+            state.visible = { from, to };
+          }
+        }
+      } catch {
+        // ignore
+      }
+
+      const timeScale = getTimeScale(chart);
+      try {
+        const spacing = Number(timeScale && timeScale.barSpacing && timeScale.barSpacing());
+        if (Number.isFinite(spacing) && spacing > 0) state.barSpacing = spacing;
+      } catch {
+        // ignore
+      }
+      try {
+        const width = Number(timeScale && typeof timeScale.width === 'function' && timeScale.width());
+        if (Number.isFinite(width) && width > 0) state.chartWidth = width;
+      } catch {
+        // ignore
+      }
+      try {
+        const offset = Number(timeScale && timeScale.rightOffset && timeScale.rightOffset());
+        if (Number.isFinite(offset)) state.rightOffset = offset;
+      } catch {
+        // ignore
+      }
+      try {
+        const type = Number(chart.chartType && chart.chartType());
+        if (Number.isInteger(type) && type >= 0) state.chartType = type;
+      } catch {
+        // ignore
+      }
+      try {
+        const ratio = Number(chart.getPriceToBarRatio && chart.getPriceToBarRatio());
+        if (Number.isFinite(ratio) && ratio > 0) state.priceToBarRatio = ratio;
+      } catch {
+        // ignore
+      }
+      try {
+        const locked = chart.isPriceToBarRatioLocked && chart.isPriceToBarRatioLocked();
+        if (typeof locked === 'boolean') state.priceToBarRatioLocked = locked;
+      } catch {
+        // ignore
+      }
+      return state;
+    } catch {
+      return null;
+    }
+  }
+
+  function stateKey(state) {
+    if (!state) return '';
+    const round = (value, digits) => {
+      const n = Number(value);
+      if (!Number.isFinite(n)) return null;
+      return Number(n.toFixed(digits));
+    };
+    return JSON.stringify([
+      state.symbol,
+      state.interval,
+      state.visible ? [state.visible.from, state.visible.to] : null,
+      round(state.barSpacing, 3),
+      round(state.chartWidth, 1),
+      round(state.rightOffset, 3),
+      state.chartType,
+      round(state.priceToBarRatio, 4),
+      state.priceToBarRatioLocked,
+    ]);
+  }
+
+  function waitFor(condition, timeoutMs, intervalMs) {
+    return new Promise((resolve) => {
+      const started = Date.now();
+      const check = () => {
+        let ok = false;
+        try {
+          ok = !!condition();
+        } catch {
+          ok = false;
+        }
+        if (ok) {
+          resolve(true);
+          return;
+        }
+        if (Date.now() - started >= timeoutMs) {
+          resolve(false);
+          return;
+        }
+        setTimeout(check, intervalMs || 200);
+      };
+      check();
+    });
+  }
+
+  function setResolutionTarget(chart, target) {
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        resolve(true);
+      };
+      try {
+        const maybe = chart.setResolution(target, finish);
+        if (maybe && typeof maybe.then === 'function') maybe.then(finish, finish);
+      } catch {
+        finish();
+        return;
+      }
+      setTimeout(finish, 8000);
+    });
+  }
+
+  async function restoreState(state) {
+    if (!state || typeof state !== 'object') return false;
+
+    const waitDataSettled = async (timeoutMs) => {
+      await waitFor(() => {
+        const c = getChart();
+        return c && barsReady(getModel(c));
+      }, timeoutMs || 15000, 200);
+      const c = getChart();
+      if (!c) return false;
+      try {
+        if (typeof c.dataReady === 'function') {
+          await Promise.race([Promise.resolve(c.dataReady()), sleep(3000)]);
+        }
+      } catch {
+        // ignore
+      }
+      // Let the chart layout/data window finish rendering before applying view.
+      await sleep(600);
+      return true;
+    };
+
+    const ready = await waitFor(() => {
+      const chart = getChart();
+      return chart && barsReady(getModel(chart));
+    }, 20000, 250);
+    if (!ready) return false;
+    await waitDataSettled(15000);
+
+    let chart = getChart();
+    if (!chart) return false;
+
+    const targetSymbol = normalizeSymbol(state.symbol);
+    const currentSymbol = safeSymbol(chart);
+    if (targetSymbol && currentSymbol && targetSymbol !== currentSymbol) return false;
+
+    const targetResolution = state.interval != null ? String(state.interval).trim() : '';
+    if (targetResolution && safeResolution(chart) !== targetResolution) {
+      await setResolutionTarget(chart, targetResolution);
+      await waitFor(() => {
+        const c = getChart();
+        return c && safeResolution(c) === targetResolution && barsReady(getModel(c));
+      }, 12000, 250);
+      await waitDataSettled(15000);
+    }
+
+    chart = getChart();
+    if (!chart) return false;
+    const model = getModel(chart);
+    const timeScale = getTimeScale(chart);
+    if (!model || !timeScale) return false;
+
+    if (Number.isInteger(state.chartType) && typeof chart.setChartType === 'function') {
+      try {
+        if (Number(chart.chartType()) !== state.chartType) chart.setChartType(state.chartType);
+      } catch {
+        // ignore
+      }
+    }
+
+    const spacing = Number(state.barSpacing);
+    let effectiveSpacing = spacing;
+    try {
+      const savedWidth = Number(state.chartWidth);
+      const currentWidth = Number(timeScale.width && timeScale.width());
+      if (
+        Number.isFinite(spacing) &&
+        spacing > 0 &&
+        Number.isFinite(savedWidth) &&
+        savedWidth > 0 &&
+        Number.isFinite(currentWidth) &&
+        currentWidth > 0
+      ) {
+        const ratio = currentWidth / savedWidth;
+        if (Number.isFinite(ratio) && ratio > 0.05 && ratio < 20) {
+          effectiveSpacing = spacing * ratio;
+        }
+      }
+    } catch {
+      // ignore
+    }
+    const visible =
+      state.visible &&
+      Number.isFinite(Number(state.visible.from)) &&
+      Number.isFinite(Number(state.visible.to)) &&
+      Number(state.visible.to) > Number(state.visible.from)
+        ? { from: Number(state.visible.from), to: Number(state.visible.to) }
+        : null;
+
+    if (
+      visible &&
+      Number.isFinite(effectiveSpacing) &&
+      effectiveSpacing > 0 &&
+      typeof timeScale.setBarSpacing === 'function' &&
+      typeof timeScale.scrollToBar === 'function'
+    ) {
+      const mainSeries = model.mainSeries();
+      const timeValue = (value) => {
+        if (!value) return null;
+        const time = Number(Array.isArray(value) ? value[0] : value.time);
+        return Number.isFinite(time) ? time : null;
+      };
+      const getFirstTime = (collection) => {
+        try {
+          return timeValue(collection.valueAt(collection.firstIndex()));
+        } catch {
+          return null;
+        }
+      };
+
+      let bars = mainSeries.bars();
+      for (let guard = 0; guard < 32; guard++) {
+        if (!enabled) return false;
+        const first = getFirstTime(bars);
+        if (first == null || first <= visible.from) break;
+        let available = true;
+        try {
+          if (typeof mainSeries.requestMoreDataAvailable === 'function') {
+            available = mainSeries.requestMoreDataAvailable();
+          }
+        } catch {
+          available = false;
+        }
+        if (!available) {
+          // History may still be loading or availability can flip shortly after
+          // chart startup — wait and re-check instead of giving up early.
+          await sleep(500);
+          try {
+            bars = model.mainSeries().bars();
+          } catch {
+            break;
+          }
+          continue;
+        }
+        const beforeFirst = first;
+        try {
+          mainSeries.requestMoreData(1000);
+        } catch {
+          break;
+        }
+        await waitFor(() => {
+          try {
+            const latest = model.mainSeries().bars();
+            const ft = getFirstTime(latest);
+            return ft != null && ft < beforeFirst;
+          } catch {
+            return false;
+          }
+        }, 2500, 150);
+        await sleep(100);
+        try {
+          bars = model.mainSeries().bars();
+        } catch {
+          break;
+        }
+      }
+
+      let lo = bars.firstIndex();
+      let hi = bars.lastIndex();
+      let index = null;
+      while (lo <= hi) {
+        const mid = Math.floor((lo + hi) / 2);
+        let time = null;
+        try {
+          time = timeValue(bars.valueAt(mid));
+        } catch {
+          time = null;
+        }
+        if (time == null) {
+          lo = mid + 1;
+          continue;
+        }
+        if (time >= visible.from) {
+          index = mid;
+          hi = mid - 1;
+        } else {
+          lo = mid + 1;
+        }
+      }
+      if (index == null) {
+        try {
+          index = bars.lastIndex();
+        } catch {
+          index = null;
+        }
+      }
+
+      const applyRange = () => {
+        if (index == null) return;
+        try {
+          timeScale.setBarSpacing(effectiveSpacing);
+        } catch {
+          // ignore
+        }
+        try {
+          timeScale.scrollToBar(index);
+        } catch {
+          // ignore
+        }
+      };
+
+      if (index != null) {
+        applyRange();
+        await sleep(300);
+        try {
+          const freshChart = getChart();
+          const range = freshChart && freshChart.getVisibleRange();
+          if (
+            range &&
+            Number.isFinite(Number(range.from)) &&
+            Math.abs(Number(range.from) - visible.from) > 60
+          ) {
+            // Re-apply once after layout has settled (e.g. window resized).
+            const freshModel = getModel(freshChart);
+            const freshBars = freshModel && freshModel.mainSeries().bars();
+            if (freshBars) {
+              let nlo = freshBars.firstIndex();
+              let nhi = freshBars.lastIndex();
+              let nindex = null;
+              while (nlo <= nhi) {
+                const mid = Math.floor((nlo + nhi) / 2);
+                const t = timeValue(freshBars.valueAt(mid));
+                if (t == null) {
+                  nlo = mid + 1;
+                  continue;
+                }
+                if (t >= visible.from) {
+                  nindex = mid;
+                  nhi = mid - 1;
+                } else {
+                  nlo = mid + 1;
+                }
+              }
+              if (nindex != null) {
+                try {
+                  timeScale.setBarSpacing(effectiveSpacing);
+                  timeScale.scrollToBar(nindex);
+                } catch {
+                  // ignore
+                }
+                await sleep(200);
+              }
+            }
+          }
+        } catch {
+          // ignore
+        }
+      }
+    } else if (
+      Number.isFinite(effectiveSpacing) &&
+      effectiveSpacing > 0 &&
+      Number.isFinite(Number(state.rightOffset))
+    ) {
+      try {
+        timeScale.setBarSpacing(effectiveSpacing);
+        timeScale.setRightOffset(Number(state.rightOffset));
+      } catch {
+        // ignore
+      }
+      await sleep(150);
+    }
+
+    chart = getChart();
+    if (chart) {
+      const ratio = Number(state.priceToBarRatio);
+      if (Number.isFinite(ratio) && ratio > 0 && typeof chart.setPriceToBarRatio === 'function') {
+        try {
+          chart.setPriceToBarRatio(ratio, { disableUndo: true });
+        } catch {
+          // ignore
+        }
+      }
+      if (
+        typeof state.priceToBarRatioLocked === 'boolean' &&
+        typeof chart.setPriceToBarRatioLocked === 'function'
+      ) {
+        try {
+          chart.setPriceToBarRatioLocked(state.priceToBarRatioLocked, { disableUndo: true });
+        } catch {
+          // ignore
+        }
+      }
+    }
+
+    await sleep(250);
+    return true;
+  }
+
+  function writeSnapshot(state, key) {
+    if (!state) return;
+    const snapshotKey = key || stateKey(state);
+    if (!snapshotKey || snapshotKey === lastSnapshotKey) return;
+    lastSnapshotKey = snapshotKey;
+    try {
+      document.documentElement.setAttribute('data-charttidy-state', JSON.stringify(state));
+    } catch {
+      // ignore
+    }
+  }
+
+  function stopTimers() {
+    if (pollTimer) {
+      clearTimeout(pollTimer);
+      pollTimer = null;
+    }
+    if (restoreWaitTimer) {
+      clearTimeout(restoreWaitTimer);
+      restoreWaitTimer = null;
+    }
+    if (emitTimer) {
+      clearTimeout(emitTimer);
+      emitTimer = null;
+    }
+    if (nudgeTimer) {
+      clearTimeout(nudgeTimer);
+      nudgeTimer = null;
+    }
+  }
+
+  function schedulePoll(delay) {
+    if (!enabled) return;
+    if (pollTimer) clearTimeout(pollTimer);
+    pollTimer = setTimeout(pollTick, delay == null ? 400 : delay);
+  }
+
+  function emitNow() {
+    if (!enabled || applying) return;
+    const state = readState();
+    if (!state) return;
+    const key = stateKey(state);
+    if (!key) return;
+    writeSnapshot(state, key);
+    if (key === lastEmittedKey) return;
+    lastEmittedKey = key;
+    pendingKey = '';
+    post('charttidy:state', { state });
+  }
+
+  function nudgePoll() {
+    if (!enabled || applying || phase !== 'polling') return;
+    if (nudgeTimer) clearTimeout(nudgeTimer);
+    nudgeTimer = setTimeout(() => {
+      nudgeTimer = null;
+      if (!enabled || applying || phase !== 'polling') return;
+      const state = readState();
+      if (state) writeSnapshot(state, stateKey(state));
+      schedulePoll(0);
+    }, 60);
+  }
+
+  function cancelGuardOnUserInput() {
+    if (guardState) {
+      guardState = null;
+      guardUntil = 0;
+    }
+  }
+
+  function visibleRangesDiffer(a, b) {
+    if (!a && !b) return false;
+    if (!a || !b) return true;
+    if (!a.visible && !b.visible) return false;
+    if (!a.visible || !b.visible) return true;
+    const spanA = Math.abs(Number(a.visible.to) - Number(a.visible.from));
+    const tolerance = Math.max(3600, spanA * 0.05);
+    return (
+      Math.abs(Number(a.visible.from) - Number(b.visible.from)) > tolerance ||
+      Math.abs(Number(a.visible.to) - Number(b.visible.to)) > tolerance
+    );
+  }
+
+  function guardNeedsReapply(guard, current) {
+    if (!guard || !current) return false;
+    if (normalizeSymbol(guard.symbol) !== normalizeSymbol(current.symbol)) return false;
+    if (guard.interval && current.interval && guard.interval !== current.interval) return true;
+    if (
+      Number.isInteger(guard.chartType) &&
+      Number.isInteger(current.chartType) &&
+      guard.chartType !== current.chartType
+    ) {
+      return true;
+    }
+    if (visibleRangesDiffer(guard, current)) return true;
+
+    const gs = Number(guard.barSpacing);
+    const gws = Number(guard.chartWidth);
+    const cs = Number(current.barSpacing);
+    const cws = Number(current.chartWidth);
+    if (
+      Number.isFinite(gs) &&
+      gs > 0 &&
+      Number.isFinite(cs) &&
+      cs > 0 &&
+      Number.isFinite(gws) &&
+      gws > 0 &&
+      Number.isFinite(cws) &&
+      cws > 0
+    ) {
+      const expected = gs * (cws / gws);
+      if (expected > 0 && Math.abs(expected - cs) / expected > 0.15) return true;
+    }
+    return false;
+  }
+
+  function pollTick() {
+    pollTimer = null;
+    if (!enabled || applying) return;
+    try {
+      if (phase === 'wait-chart') {
+        const chart = getChart();
+        const symbol = safeSymbol(chart);
+        if (!chart || !symbol) {
+          schedulePoll(350);
+          return;
+        }
+        phase = 'await-restore';
+        post('charttidy:identity', {
+          symbol,
+          interval: safeResolution(chart) || '60',
+        });
+        restoreWaitTimer = setTimeout(() => {
+          restoreWaitTimer = null;
+          if (phase === 'await-restore') {
+            phase = 'polling';
+            schedulePoll(300);
+          }
+        }, 3500);
+        return;
+      }
+      if (phase !== 'polling') return;
+
+      if (guardState && Date.now() >= guardUntil) {
+        guardState = null;
+      }
+      if (guardState && guardChecks < 5) {
+        const current = readState();
+        if (current && guardNeedsReapply(guardState, current)) {
+          // TradingView server/cached layout can finish loading a bit after our
+          // restore and reset the view — re-apply it before it overwrites storage.
+          guardChecks++;
+          phase = 'restoring';
+          applying = true;
+          restoreState(guardState)
+            .catch(() => false)
+            .then(() => {
+              applying = false;
+              if (!enabled) {
+                phase = 'idle';
+                return;
+              }
+              phase = 'polling';
+              guardUntil = Date.now() + 5000;
+              lastEmittedKey = '';
+              pendingKey = '';
+              emitNow();
+              schedulePoll(450);
+            });
+          return;
+        }
+      }
+
+      const state = readState();
+      if (!state) {
+        schedulePoll(450);
+        return;
+      }
+      const key = stateKey(state);
+      if (!key) {
+        schedulePoll(450);
+        return;
+      }
+      writeSnapshot(state, key);
+      if (key === lastEmittedKey) {
+        pendingKey = '';
+        if (emitTimer) {
+          clearTimeout(emitTimer);
+          emitTimer = null;
+        }
+        schedulePoll(500);
+        return;
+      }
+      if (key !== pendingKey) {
+        pendingKey = key;
+        if (emitTimer) clearTimeout(emitTimer);
+        emitTimer = setTimeout(() => {
+          emitTimer = null;
+          if (!enabled || applying || phase !== 'polling') return;
+          const latest = readState();
+          if (!latest) return;
+          const latestKey = stateKey(latest);
+          if (latestKey === lastEmittedKey) return;
+          lastEmittedKey = latestKey;
+          pendingKey = '';
+          writeSnapshot(latest, latestKey);
+          post('charttidy:state', { state: latest });
+        }, 250);
+      }
+      schedulePoll(450);
+    } catch {
+      if (enabled) schedulePoll(400);
+    }
+  }
+
+  function begin() {
+    if (!enabled) return;
+    if (phase === 'polling') {
+      schedulePoll(0);
+      return;
+    }
+    if (phase === 'idle') {
+      phase = 'wait-chart';
+      schedulePoll(0);
+    }
+  }
+
+  function enable() {
+    enabled = true;
+    if (phase === 'idle' || phase === 'polling') begin();
+  }
+
+  function disable() {
+    enabled = false;
+    stopTimers();
+    phase = 'idle';
+    applying = false;
+    pendingKey = '';
+    lastSnapshotKey = '';
+    guardState = null;
+    guardUntil = 0;
+    try {
+      document.documentElement.removeAttribute('data-charttidy-state');
+    } catch {
+      // ignore
+    }
+  }
+
+  function handleApplyState(state) {
+    if (!enabled) return;
+    if (phase !== 'await-restore') return;
+    if (restoreWaitTimer) {
+      clearTimeout(restoreWaitTimer);
+      restoreWaitTimer = null;
+    }
+    if (state && typeof state === 'object') {
+      phase = 'restoring';
+      applying = true;
+      restoreState(state)
+        .catch(() => false)
+        .then((applied) => {
+          applying = false;
+          if (!enabled) {
+            phase = 'idle';
+            return;
+          }
+          phase = 'polling';
+          if (applied) {
+            guardState = state;
+            guardUntil = Date.now() + 7000;
+            guardChecks = 0;
+          } else {
+            guardState = null;
+          }
+          // Report the current state once after restore finishes (or if the
+          // stored state was skipped) so storage always reflects this chart.
+          lastEmittedKey = '';
+          pendingKey = '';
+          emitNow();
+          schedulePoll(450);
+        });
+      return;
+    }
+    phase = 'polling';
+    schedulePoll(300);
+  }
+
+  window.addEventListener('message', (event) => {
+    if (event.source !== window) return;
+    const msg = event.data;
+    if (!msg || msg.source !== 'charttidy') return;
+    if (msg.type === 'charttidy:apply-state') {
+      handleApplyState(msg.state);
+    } else if (msg.type === 'charttidy:set-enabled') {
+      if (msg.enabled) enable();
+      else disable();
+    }
+  });
+
+  // Cập nhật snapshot ngay sau khi người dùng thả chuột / cuộn / nhấn phím để
+  // kịp lưu trước khi tab/cửa sổ bị đóng.
+  try {
+    document.addEventListener('pointerup', nudgePoll, true);
+    document.addEventListener('keyup', nudgePoll, true);
+    document.addEventListener('wheel', nudgePoll, { capture: true, passive: true });
+    document.addEventListener('touchend', nudgePoll, true);
+    document.addEventListener('pointerdown', cancelGuardOnUserInput, true);
+    document.addEventListener('keydown', cancelGuardOnUserInput, true);
+    document.addEventListener('wheel', cancelGuardOnUserInput, { capture: true, passive: true });
+    document.addEventListener('touchstart', cancelGuardOnUserInput, { capture: true, passive: true });
+    // Kéo divider Split View / đổi kích thước cửa sổ làm chart đổi width.
+    window.addEventListener('resize', nudgePoll, { passive: true });
+    window.addEventListener('resize', cancelGuardOnUserInput, { passive: true });
+  } catch {
+    // ignore
+  }
+
+  window.__CHARTTIDY_BRIDGE__ = { enable, disable };
+
+  begin();
+}
+
 async function readLiveChartCell(tab) {
   if (!tab || typeof tab.id !== 'number') return null;
+
+  // Fast path: read directly from TradingView's chart API in the page's MAIN world.
+  try {
+    const results = await chrome.scripting.executeScript({
+      target: { tabId: tab.id },
+      world: 'MAIN',
+      func: readChartStateMain,
+    });
+    const live = results && results[0] ? results[0].result : null;
+    if (live && typeof live.symbol === 'string' && live.symbol.trim()) {
+      const symbol = live.symbol.trim().toUpperCase();
+      const state = sanitizeChartState(live.state);
+      const cell = {
+        symbol,
+        interval: live.interval ? String(live.interval).trim() : state ? state.interval : '60',
+      };
+      if (state && state.symbol === symbol) cell.state = state;
+      return cell;
+    }
+  } catch {
+    // Chart API may not be ready yet; fall through to DOM reading.
+  }
+
   try {
     const results = await chrome.scripting.executeScript({
       target: { tabId: tab.id },
@@ -576,7 +1895,12 @@ async function getTabChartCell(tab) {
   }
 
   if (!symbol) return null;
-  return { symbol, interval: interval || '60' };
+  const cell = { symbol, interval: interval || '60' };
+  if (live && live.state) {
+    const state = sanitizeChartState(live.state);
+    if (state && state.symbol === symbol) cell.state = state;
+  }
+  return cell;
 }
 
 // Collect the charts currently visible in the active layout:
@@ -626,9 +1950,25 @@ async function captureCurrentCells(context) {
   if (sourceTabs.length < 2) return [];
 
   const cells = [];
+  const boundsCache = new Map();
   for (const tab of sourceTabs) {
     const cell = await getTabChartCell(tab);
-    if (cell) cells.push(cell);
+    if (!cell) continue;
+    if (typeof tab.windowId === 'number') {
+      if (!boundsCache.has(tab.windowId)) {
+        let bounds = null;
+        try {
+          const win = await chrome.windows.get(tab.windowId);
+          bounds = sanitizeWindowBounds(win);
+        } catch {
+          bounds = null;
+        }
+        boundsCache.set(tab.windowId, bounds);
+      }
+      const bounds = boundsCache.get(tab.windowId);
+      if (bounds) cell.windowBounds = bounds;
+    }
+    cells.push(cell);
   }
   return cells.length === 2 || cells.length === 4 ? cells : [];
 }
@@ -731,8 +2071,221 @@ async function resolveRegistryEntry(entry) {
   return null;
 }
 
+async function getTabLayoutContext(tabId) {
+  if (typeof tabId !== 'number') return null;
+  const entries = await getLayoutRegistry();
+  if (!entries.length) return null;
+  for (const entry of entries) {
+    const resolved = await resolveRegistryEntry(entry);
+    if (!resolved || !Array.isArray(resolved.tabIds)) continue;
+    const cellIndex = resolved.tabIds.indexOf(tabId);
+    if (cellIndex < 0) continue;
+    const cell = resolved.cells[cellIndex] || null;
+    return {
+      layoutId: resolved.layoutId || null,
+      layoutName: resolved.layoutName || '',
+      mode: resolved.mode,
+      cellIndex,
+      expectedSymbol: cell && cell.symbol ? normalizeChartSymbol(cell.symbol) : '',
+      snapshotState: cell && cell.state ? sanitizeChartState(cell.state) : null,
+    };
+  }
+  return null;
+}
+
+async function findSavedLayoutCellState(layoutId, cellIndex, symbol) {
+  if (!layoutId) return null;
+  try {
+    const data = await chrome.storage.local.get(SAVED_LAYOUTS_KEY);
+    const layouts = Array.isArray(data[SAVED_LAYOUTS_KEY]) ? data[SAVED_LAYOUTS_KEY] : [];
+    const layout = layouts.find((item) => item && item.id === layoutId);
+    if (!layout || !Array.isArray(layout.cells)) return null;
+    let cell = layout.cells[cellIndex];
+    if (!cell || normalizeChartSymbol(cell.symbol) !== symbol) {
+      cell = layout.cells.find((item) => item && normalizeChartSymbol(item.symbol) === symbol) || null;
+    }
+    const state = sanitizeChartState(cell && cell.state);
+    return state && state.symbol === symbol ? state : null;
+  } catch {
+    return null;
+  }
+}
+
+function pickNewestState(candidates) {
+  let best = null;
+  let bestTime = -1;
+  for (const state of candidates) {
+    if (!state) continue;
+    const time = Number(state.updatedAt) || 0;
+    if (time > bestTime) {
+      best = state;
+      bestTime = time;
+    }
+  }
+  return best;
+}
+
+async function resolveRestoreStateForTab(tabId, symbol, contextOverride) {
+  const context =
+    contextOverride !== undefined ? contextOverride : await getTabLayoutContext(tabId);
+  const candidates = [];
+
+  if (context && context.layoutId != null) {
+    const layoutKey = `${LAYOUT_STATES_PREFIX}${context.layoutId}${LAYOUT_STATE_SEP}${context.cellIndex}`;
+    try {
+      const data = await chrome.storage.local.get(layoutKey);
+      const stored = sanitizeChartState(data[layoutKey]);
+      if (stored && stored.symbol === symbol) candidates.push(stored);
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  const symbolKey = `${CHART_STATES_PREFIX}${symbol}`;
+  try {
+    const data = await chrome.storage.local.get(symbolKey);
+    const stored = sanitizeChartState(data[symbolKey]);
+    if (stored && stored.symbol === symbol) candidates.push(stored);
+  } catch {
+    // ignore storage errors
+  }
+
+  if (context && context.layoutId != null) {
+    if (context.snapshotState && context.snapshotState.symbol === symbol) {
+      candidates.push(context.snapshotState);
+    }
+    const snapshot = await findSavedLayoutCellState(context.layoutId, context.cellIndex, symbol);
+    if (snapshot && snapshot.symbol === symbol) candidates.push(snapshot);
+  }
+
+  return pickNewestState(candidates);
+}
+
+async function saveChartStateForTab(tabId, rawState) {
+  const state = sanitizeChartState(rawState);
+  if (!state) return false;
+  state.updatedAt = Date.now();
+  const updates = {};
+  updates[`${CHART_STATES_PREFIX}${state.symbol}`] = state;
+
+  const context = await getTabLayoutContext(tabId);
+  if (context && context.layoutId != null) {
+    const expected = normalizeChartSymbol(context.expectedSymbol);
+    if (!expected || expected === state.symbol) {
+      updates[`${LAYOUT_STATES_PREFIX}${context.layoutId}${LAYOUT_STATE_SEP}${context.cellIndex}`] = state;
+    }
+  }
+
+  await chrome.storage.local.set(updates);
+
+  if (context && context.layoutId != null) {
+    await updateSavedLayoutCellState(context.layoutId, context.cellIndex, state);
+  }
+  return true;
+}
+
+async function updateSavedLayoutCellState(layoutId, cellIndex, state) {
+  if (!layoutId || !state) return;
+  try {
+    const data = await chrome.storage.local.get(SAVED_LAYOUTS_KEY);
+    const layouts = Array.isArray(data[SAVED_LAYOUTS_KEY]) ? data[SAVED_LAYOUTS_KEY] : null;
+    if (!layouts) return;
+    const layout = layouts.find((item) => item && item.id === layoutId);
+    if (!layout || !Array.isArray(layout.cells)) return;
+    const cell = layout.cells[cellIndex];
+    if (!cell || normalizeChartSymbol(cell.symbol) !== state.symbol) return;
+    cell.state = state;
+    await chrome.storage.local.set({ [SAVED_LAYOUTS_KEY]: layouts });
+  } catch {
+    // ignore
+  }
+}
+
+function sanitizeWindowBounds(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const left = Number(raw.left);
+  const top = Number(raw.top);
+  const width = Number(raw.width);
+  const height = Number(raw.height);
+  if (![left, top, width, height].every(Number.isFinite)) return null;
+  if (width < 200 || height < 150) return null;
+  return { left: Math.round(left), top: Math.round(top), width: Math.round(width), height: Math.round(height) };
+}
+
+function clampWindowBoundsToArea(saved, area) {
+  if (!saved) return null;
+  const width = Math.max(320, Math.min(Math.round(saved.width), area.width));
+  const height = Math.max(200, Math.min(Math.round(saved.height), area.height));
+  const left = Math.min(
+    Math.max(Math.round(saved.left), area.left),
+    area.left + Math.max(0, area.width - width)
+  );
+  const top = Math.min(
+    Math.max(Math.round(saved.top), area.top),
+    area.top + Math.max(0, area.height - height)
+  );
+  return { left, top, width, height };
+}
+
+async function getSavedLayoutWindowBounds(layoutId, cellIndex) {
+  if (!layoutId) return null;
+  try {
+    const key = `${LAYOUT_WINDOW_STATES_PREFIX}${layoutId}${LAYOUT_STATE_SEP}${cellIndex}`;
+    const data = await chrome.storage.local.get(key);
+    return sanitizeWindowBounds(data[key]);
+  } catch {
+    return null;
+  }
+}
+
+async function saveLayoutWindowBounds(layoutId, cellIndex, rawBounds) {
+  if (!layoutId) return;
+  const bounds = sanitizeWindowBounds(rawBounds);
+  if (!bounds) return;
+  try {
+    const key = `${LAYOUT_WINDOW_STATES_PREFIX}${layoutId}${LAYOUT_STATE_SEP}${cellIndex}`;
+    await chrome.storage.local.set({ [key]: bounds });
+  } catch {
+    // ignore
+  }
+}
+
+async function resolveRestoreStateForCell(layoutId, cellIndex, cell) {
+  const symbol = normalizeChartSymbol(cell && cell.symbol);
+  if (!symbol) return null;
+  const candidates = [];
+
+  if (layoutId != null) {
+    try {
+      const key = `${LAYOUT_STATES_PREFIX}${layoutId}${LAYOUT_STATE_SEP}${cellIndex}`;
+      const data = await chrome.storage.local.get(key);
+      const stored = sanitizeChartState(data[key]);
+      if (stored && stored.symbol === symbol) candidates.push(stored);
+    } catch {
+      // ignore
+    }
+  }
+
+  try {
+    const key = `${CHART_STATES_PREFIX}${symbol}`;
+    const data = await chrome.storage.local.get(key);
+    const stored = sanitizeChartState(data[key]);
+    if (stored && stored.symbol === symbol) candidates.push(stored);
+  } catch {
+    // ignore
+  }
+
+  const snapshot = sanitizeChartState(cell && cell.state);
+  if (snapshot && snapshot.symbol === symbol) candidates.push(snapshot);
+  if (layoutId != null) {
+    const saved = await findSavedLayoutCellState(layoutId, cellIndex, symbol);
+    if (saved && saved.symbol === symbol) candidates.push(saved);
+  }
+  return pickNewestState(candidates);
+}
+
 // Tạo bộ cửa sổ popup mới hoàn toàn cho saved layout (không tái dùng / ghi đè cửa sổ cũ).
-async function createFreshSplitWindows(count, bounds, cells) {
+async function createFreshSplitWindows(count, bounds, cells, layoutId) {
   const area = sanitizeSplitArea(bounds);
   const cols = 2;
   const rows = count / cols;
@@ -744,12 +2297,17 @@ async function createFreshSplitWindows(count, bounds, cells) {
   for (let i = 0; i < count; i++) {
     const col = i % cols;
     const row = Math.floor(i / cols);
-    const slotBounds = {
+    let slotBounds = {
       left: area.left + col * (tileWidth + gap),
       top: area.top + row * (tileHeight + gap),
       width: tileWidth,
       height: tileHeight,
     };
+    if (layoutId) {
+      const savedBounds = await getSavedLayoutWindowBounds(layoutId, i);
+      const clamped = clampWindowBoundsToArea(savedBounds, area);
+      if (clamped) slotBounds = clamped;
+    }
     try {
       const win = await chrome.windows.create({
         url: buildChartUrl(cells[i]),
@@ -956,12 +2514,33 @@ async function applySavedLayout(context, bounds, cells, meta) {
         targetGroup.mode === 'split-view' && targetGroup.tabIds
           ? targetGroup.tabIds[0]
           : null,
+      windowIds:
+        targetGroup.mode === 'split-view'
+          ? [targetGroup.windowId]
+          : targetGroup.windowIds || [],
     };
   }
 
   // 3) Chưa mở → mở thêm layout mới, KHÔNG đóng layout cũ đang mở
+  // Dùng timeframe mới nhất đã lưu cho từng cell ngay từ URL để chart mở đúng
+  // timeframe, tránh bị nháy về timeframe cũ của snapshot rồi mới restore.
+  const openCells = [];
+  for (let i = 0; i < cells.length; i++) {
+    const cell = cells[i];
+    const state = await resolveRestoreStateForCell(layoutId, i, cell);
+    if (state && state.symbol === normalizeChartSymbol(cell.symbol) && state.interval) {
+      openCells.push({
+        ...cell,
+        interval: state.interval,
+        state,
+      });
+    } else {
+      openCells.push(cell);
+    }
+  }
+
   if (count === 2 && supportsSplitViewApi()) {
-    const opened = await openSavedSplitPair(context, cells);
+    const opened = await openSavedSplitPair(context, openCells);
     await addLayoutRegistryEntry({
       layoutId,
       layoutName,
@@ -978,11 +2557,12 @@ async function applySavedLayout(context, bounds, cells, meta) {
       alreadyOpen: false,
       focusWindowId: opened.windowId,
       focusTabId: opened.tabIds[1] ?? opened.tabIds[0],
+      windowIds: [opened.windowId],
     };
   }
 
   // 4) Layout 4 cửa sổ (hoặc fallback 2 cửa sổ trên trình duyệt chưa có Split View API)
-  const result = await createFreshSplitWindows(count, bounds, cells);
+  const result = await createFreshSplitWindows(count, bounds, openCells, layoutId);
   if (result.windowIds.length) {
     await addLayoutRegistryEntry({
       layoutId,
@@ -1003,6 +2583,7 @@ async function applySavedLayout(context, bounds, cells, meta) {
     alreadyOpen: false,
     focusWindowId: result.focusId,
     focusTabId: null,
+    windowIds: result.windowIds || [],
   };
 }
 
@@ -1019,7 +2600,29 @@ async function singleChartView(context) {
 
   const trackedIds = await getTrackedSplitWindowIds();
   const trackedWindows = await resolveTrackedWindows(trackedIds);
-  const isTrackedWindow = !!(win && trackedIds.includes(win.id));
+  let layoutWindowIds = [];
+  try {
+    const registry = await getLayoutRegistry();
+    for (const entry of registry) {
+      if (
+        entry &&
+        entry.mode === 'windows' &&
+        Array.isArray(entry.windowIds) &&
+        win &&
+        entry.windowIds.includes(win.id)
+      ) {
+        const resolved = await resolveRegistryEntry(entry);
+        if (resolved && resolved.windowIds && resolved.windowIds.length) {
+          layoutWindowIds = resolved.windowIds.slice();
+          break;
+        }
+      }
+    }
+  } catch {
+    layoutWindowIds = [];
+  }
+  const isLayoutWindow = !!(win && layoutWindowIds.includes(win.id));
+  const isTrackedWindow = !!(win && (trackedIds.includes(win.id) || isLayoutWindow));
 
   let changed = false;
 
@@ -1088,15 +2691,19 @@ async function singleChartView(context) {
       return { count: 1, already: !changed, focusWindowId: win.id };
     }
 
-    // Close every tracked popup window (the source window usually closes on its own)
-    for (const id of trackedIds) {
+    // Close every tracked/layout popup window (the source window usually closes on its own)
+    const windowsToClose = new Set([
+      ...(isTrackedWindow && trackedIds.includes(win.id) ? trackedIds : []),
+      ...layoutWindowIds,
+    ]);
+    for (const id of windowsToClose) {
       try {
         await chrome.windows.remove(id);
       } catch {
         // already closed
       }
     }
-    await setTrackedSplitWindowIds([]);
+    if (trackedIds.length) await setTrackedSplitWindowIds([]);
 
     if (targetWin && targetWin.id != null) {
       try {
@@ -1291,13 +2898,100 @@ chrome.storage.onChanged.addListener((changes, area) => {
     .catch(() => {});
 });
 
-chrome.tabs.onRemoved.addListener(async (tabId) => {
+chrome.tabs.onRemoved.addListener(async (tabId, removeInfo) => {
   const counts = await getTabCounts();
   if (Object.prototype.hasOwnProperty.call(counts, tabId)) {
     delete counts[tabId];
     await setTabCounts(counts);
   }
+  if (removeInfo && typeof removeInfo.windowId === 'number') {
+    refreshLayoutContexts(removeInfo.windowId).catch(() => {});
+  }
 });
+
+// Người dùng tự tách / ghép / kéo tab → cập nhật lại nút đảo vị trí.
+chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+  if (!changeInfo || changeInfo.splitViewId === undefined) return;
+  if (tab && typeof tab.windowId === 'number') {
+    refreshLayoutContexts(tab.windowId).catch(() => {});
+  }
+});
+
+if (chrome.tabs.onDetached) {
+  chrome.tabs.onDetached.addListener((tabId, detachInfo) => {
+    if (detachInfo && typeof detachInfo.oldWindowId === 'number') {
+      refreshLayoutContexts(detachInfo.oldWindowId).catch(() => {});
+    }
+  });
+}
+
+if (chrome.tabs.onAttached) {
+  chrome.tabs.onAttached.addListener((tabId, attachInfo) => {
+    if (attachInfo && typeof attachInfo.newWindowId === 'number') {
+      refreshLayoutContexts(attachInfo.newWindowId).catch(() => {});
+    }
+  });
+}
+
+if (chrome.tabs.onMoved) {
+  chrome.tabs.onMoved.addListener((tabId, moveInfo) => {
+    if (moveInfo && typeof moveInfo.windowId === 'number') {
+      refreshLayoutContexts(moveInfo.windowId).catch(() => {});
+    }
+  });
+}
+
+chrome.windows.onRemoved.addListener(async (windowId) => {
+  const trackedIds = await getTrackedSplitWindowIds();
+  if (trackedIds.includes(windowId)) {
+    const remaining = trackedIds.filter((id) => id !== windowId);
+    await setTrackedSplitWindowIds(remaining);
+    refreshLayoutContexts(remaining).catch(() => {});
+  }
+
+  const registry = await getLayoutRegistry();
+  if (registry.length) {
+    let changed = false;
+    const kept = registry.filter((entry) => {
+      if (
+        entry &&
+        entry.mode === 'windows' &&
+        Array.isArray(entry.windowIds) &&
+        entry.windowIds.includes(windowId)
+      ) {
+        changed = true;
+        return false;
+      }
+      return true;
+    });
+    if (changed) {
+      await setLayoutRegistry(kept);
+      refreshLayoutContexts(kept.filter((entry) => entry.mode === 'windows').flatMap((entry) => entry.windowIds || [])).catch(() => {});
+    }
+  }
+});
+
+if (chrome.windows && chrome.windows.onBoundsChanged) {
+  chrome.windows.onBoundsChanged.addListener(async (win) => {
+    try {
+      if (!win || typeof win.id !== 'number') return;
+      const bounds = sanitizeWindowBounds(win);
+      if (!bounds) return;
+      const registry = await getLayoutRegistry();
+      for (const entry of registry) {
+        if (!entry || entry.mode !== 'windows' || !entry.layoutId) continue;
+        const windowIds = Array.isArray(entry.windowIds) ? entry.windowIds : [];
+        const cellIndex = windowIds.indexOf(win.id);
+        if (cellIndex >= 0) {
+          await saveLayoutWindowBounds(entry.layoutId, cellIndex, bounds);
+          break;
+        }
+      }
+    } catch {
+      // ignore
+    }
+  });
+}
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!msg || typeof msg !== 'object') return;
@@ -1355,6 +3049,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
             } catch {
               // bỏ qua
             }
+            refreshLayoutContexts(result.focusWindowId).catch(() => {});
           }
           return;
         }
@@ -1368,6 +3063,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           created: result.created,
           mode: 'windows',
         });
+        refreshLayoutContexts(result.windowIds || []).catch(() => {});
         if (result.focusId != null) {
           try {
             await chrome.windows.update(result.focusId, { focused: true });
@@ -1396,6 +3092,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           already: !!result.already,
           mode: 'single',
         });
+        refreshLayoutContexts([msg.windowId, result.focusWindowId]).catch(() => {});
         if (result.focusWindowId != null) {
           try {
             await chrome.windows.update(result.focusWindowId, { focused: true });
@@ -1406,6 +3103,81 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       } catch (err) {
         console.warn('[TVAB] singleChartView error:', err);
         sendResponse({ ok: false, count: 0 });
+      }
+    })();
+    return true;
+  }
+
+  if (msg.type === 'TVAB_CHART_INIT') {
+    (async () => {
+      try {
+        if (tabId === null) {
+          sendResponse({ ok: false });
+          return;
+        }
+        const tab = await chrome.tabs.get(tabId);
+        const url = (tab && tab.url) || (sender.tab && sender.tab.url) || '';
+        if (!isTvChartUrl(url)) {
+          sendResponse({ ok: false });
+          return;
+        }
+        await chrome.scripting.executeScript({
+          target: { tabId },
+          world: 'MAIN',
+          func: installChartBridge,
+        });
+        sendResponse({ ok: true });
+      } catch {
+        sendResponse({ ok: false });
+      }
+    })();
+    return true;
+  }
+
+  if (msg.type === 'TVAB_GET_CHART_RESTORE') {
+    (async () => {
+      try {
+        if (tabId === null) {
+          sendResponse({ ok: false, state: null });
+          return;
+        }
+        const symbol = normalizeChartSymbol(msg.symbol);
+        if (!symbol) {
+          sendResponse({ ok: true, state: null, context: null });
+          return;
+        }
+        const context = await getTabLayoutContext(tabId);
+        const state = await resolveRestoreStateForTab(tabId, symbol, context);
+        sendResponse({
+          ok: true,
+          state: state || null,
+          context: context
+            ? {
+                layoutId: context.layoutId,
+                layoutName: context.layoutName,
+                cellIndex: context.cellIndex,
+                expectedSymbol: context.expectedSymbol,
+              }
+            : null,
+        });
+      } catch {
+        sendResponse({ ok: false, state: null });
+      }
+    })();
+    return true;
+  }
+
+  if (msg.type === 'TVAB_CHART_STATE_UPDATE') {
+    (async () => {
+      try {
+        if (tabId === null) {
+          sendResponse({ ok: false });
+          return;
+        }
+        const ok = await saveChartStateForTab(tabId, msg.state);
+        sendResponse({ ok });
+      } catch {
+        sendResponse({ ok: false });
       }
     })();
     return true;
@@ -1451,6 +3223,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           mode: result.mode,
           alreadyOpen: !!result.alreadyOpen,
         });
+        refreshLayoutContexts(result.windowIds || [result.focusWindowId]).catch(() => {});
         // Focus tab/cửa sổ sau khi đã trả response để popup kịp nhận kết quả
         if (result.focusTabId != null) {
           try {
@@ -1469,6 +3242,50 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       } catch (err) {
         console.warn('[TVAB] applyLayout error:', err);
         sendResponse({ ok: false, count: 0 });
+      }
+    })();
+    return true;
+  }
+
+  if (msg.type === 'TVAB_GET_LAYOUT_CONTEXT') {
+    (async () => {
+      try {
+        const context = tabId !== null ? await getLayoutContextForTab(tabId) : { mode: null };
+        sendResponse({ ok: true, context });
+      } catch (err) {
+        console.warn('[TVAB] getLayoutContext error:', err);
+        sendResponse({ ok: false, context: { mode: null } });
+      }
+    })();
+    return true;
+  }
+
+  if (msg.type === 'TVAB_SWAP_CHART_POSITIONS') {
+    (async () => {
+      try {
+        if (tabId === null) {
+          sendResponse({ ok: false, reason: 'no-tab' });
+          return;
+        }
+        const tab = await chrome.tabs.get(tabId);
+        const context = await getLayoutContextForTab(tab);
+        let result = { ok: false, reason: 'not-in-layout' };
+        if (context.mode === 'split-view') {
+          result = await swapSplitViewPanes(tab);
+        } else if (context.mode === 'windows') {
+          result = await swapWindowPositions(tab.windowId);
+        }
+        sendResponse({ ok: !!result.ok, mode: context.mode, reason: result.reason || null });
+        if (result.ok) {
+          const windowIds =
+            context.mode === 'split-view'
+              ? [tab.windowId]
+              : result.windowIds || [tab.windowId];
+          refreshLayoutContexts(windowIds).catch(() => {});
+        }
+      } catch (err) {
+        console.warn('[TVAB] swap positions error:', err);
+        sendResponse({ ok: false, reason: 'error' });
       }
     })();
     return true;

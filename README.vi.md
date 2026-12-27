@@ -78,6 +78,12 @@ Popup extension:
   - **Chia 4 màn hình** — 4 cửa sổ TradingView thật, dàn 2×2 kín màn hình; các cửa sổ do
     extension tạo được dùng lại khi bấm chia lại (giữ nguyên chart bạn đã chỉnh); chuyển
     4 → 2 (theo cách cũ) đóng bớt 2 cửa sổ dư do extension tạo.
+  - **Nút đảo vị trí ở giao điểm các chart**: nút vuông đặt ngay chỗ các chart giao nhau —
+    giữa vách chia 2 pane (Split View) hoặc giữa giao điểm lưới 2×2 (góc dưới-phải của
+    cửa sổ trên-trái). Bấm để đảo vị trí chart: trái ↔ phải ở Split 2, và chéo góc
+    (trên-trái ↔ dưới-phải, trên-phải ↔ dưới-trái) ở Split 4 — chart không bị reload.
+    Nhấn giữ nút rồi kéo lên/xuống để dời nút theo chiều dọc (vị trí được lưu riêng
+    theo từng anchor; khi focus nút, phím ↑/↓ dời 16px mỗi lần).
   - Không can thiệp cửa sổ/tab khác của bạn. Bấm **Chia 2 màn hình** (Split View) sẽ đóng
     các cửa sổ popup do extension tạo trước đó (từ **Chia 4 màn hình**) nếu còn mở.
 - Chạy hoàn toàn cục bộ, không thu thập dữ liệu, không gửi request ra ngoài.
@@ -104,12 +110,13 @@ Popup có giao diện 2 tab, mặc định mở **01 Chart split**: **01 Chart s
 | **Promo popups** | Tự đóng coupon/sale/upgrade popup + ẩn banner nổi khuyến mãi. |
 | **Ad & tracker requests** | Bật/tắt ruleset `declarativeNetRequest` chặn ad/tracking domains. |
 | **Watchlist on load** | Tự đóng watchlist sidebar bên phải khi mới vào chart (mặc định bật). |
+| **Remember chart view** | Lưu & khôi phục timeframe, mức zoom, vị trí kéo/scroll chart, kiểu chart và thang giá của từng chart (mặc định bật; lưu cục bộ). Trạng thái được lưu ngay khi vừa kéo/đổi xong để đóng layout liền vẫn không mất; saved layout dạng 2/4 cửa sổ còn nhớ kích thước/vị trí cửa sổ. Quay lại chart hoặc mở lại saved layout sẽ về đúng trạng thái cuối cùng. |
 | **Closed on this tab / Closed all time** | Thống kê số popup/banner đã xử lý. |
 | **Scan & close popups** | Quét lại DOM hiện tại của tab TradingView. |
 | **Solo (1 chart)** | Về lại 1 chart: tách Split View và đóng cửa sổ chart dư do extension tạo. |
 | **Split 2** | Chia 2 chart TradingView thật cạnh nhau trong cùng 1 cửa sổ Chrome (Split View, Chrome 155+; trình duyệt cũ fallback 2 cửa sổ popup). |
 | **Split 4** | Mở 4 cửa sổ TradingView thật (2×2) kín màn hình hiện tại. |
-| **Saved layouts** | **+ Save current** lưu layout 2/4 chart đang mở (đọc mã + khung thật từ DOM chart); bấm vào layout đã lưu để mở lại; nút bút chì để **đổi tên** (inline, Enter/lưu hoặc Esc/huỷ); nút × để xoá. |
+| **Saved layouts** | **+ Save current** lưu layout 2/4 chart đang mở (đọc mã + khung + trạng thái cuối cùng của chart — zoom/pan — từ chart); bấm vào layout đã lưu để mở lại và khôi phục đúng timeframe/zoom/vị trí cuối cùng của từng chart; nút bút chì để **đổi tên** (inline, Enter/lưu hoặc Esc/huỷ); nút × để xoá. |
 
 Badge trên icon: số màu đỏ = số popup đã đóng trên tab đó; `OFF` = extension đang tắt.
 
