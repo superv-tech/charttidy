@@ -4,6 +4,18 @@ All notable changes to **ChartTidy** (formerly TradingView AdBlocker) are docume
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 this project uses [Semantic Versioning](https://semver.org/).
 
+## [1.8.3] — 2026-12-27
+
+### Added
+
+- **Drag-reorder saved layouts**: press and drag a saved layout row up/down in the
+  Saved layouts list to change its position.
+  - Live row reordering with drag styling; order is persisted to
+    `tvab_saved_layouts` in `chrome.storage.local`.
+  - Click-to-open still works when you don't drag; drag release suppresses the click.
+  - Auto-scrolls the saved list when dragging near its top/bottom edge.
+  - Rename/delete buttons and rename input don't start a drag.
+
 ## [1.8.2] — 2026-12-27
 
 ### Fixed

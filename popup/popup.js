@@ -280,6 +280,7 @@ function createSavedRow(layout, index) {
   const row = document.createElement('div');
   row.className = 'saved-row';
   row.style.setProperty('--i', String(index));
+  row.dataset.id = layout.id;
 
   const openBtn = document.createElement('button');
   openBtn.type = 'button';
@@ -332,6 +333,7 @@ function createRenameRow(layout, index) {
   const row = document.createElement('div');
   row.className = 'saved-row saved-row--editing';
   row.style.setProperty('--i', String(index));
+  row.dataset.id = layout.id;
 
   const countBadge = document.createElement('span');
   countBadge.className = 'saved-count';
@@ -430,6 +432,156 @@ function renderSavedLayouts() {
       input.select();
     }
   }
+}
+
+// ─── Drag-reorder saved layouts ───────────────────────────
+
+const LAYOUT_DRAG_THRESHOLD = 4;
+let layoutDrag = null;
+let suppressLayoutClickUntil = 0;
+
+async function commitLayoutOrder() {
+  const ids = Array.from(el.savedList.querySelectorAll('.saved-row'))
+    .map((row) => row.dataset.id)
+    .filter(Boolean);
+  const byId = new Map(savedLayouts.map((layout) => [layout.id, layout]));
+  const next = ids.map((id) => byId.get(id)).filter(Boolean);
+  if (next.length !== savedLayouts.length) return;
+  if (next.every((layout, i) => layout === savedLayouts[i])) return;
+
+  const previous = savedLayouts;
+  savedLayouts = next;
+  try {
+    await chrome.storage.local.set({ [LAYOUTS_KEY]: next });
+  } catch {
+    savedLayouts = previous;
+    renderSavedLayouts();
+    showToast("Couldn't reorder layouts.", true);
+  }
+}
+
+function endLayoutDrag(commit) {
+  if (!layoutDrag) return;
+  const drag = layoutDrag;
+  layoutDrag = null;
+  const { row, moved, pointerId } = drag;
+  row.classList.remove('is-dragging');
+  el.savedList.classList.remove('is-reordering');
+  if (document.documentElement) {
+    document.documentElement.classList.remove('tvab-layout-dragging');
+  }
+  try {
+    if (row.hasPointerCapture && row.hasPointerCapture(pointerId)) {
+      row.releasePointerCapture(pointerId);
+    }
+  } catch {
+    // ignore
+  }
+  if (moved) {
+    suppressLayoutClickUntil = Date.now() + 350;
+    if (commit) commitLayoutOrder();
+  }
+}
+
+function onLayoutPointerDown(event) {
+  if (layoutBusy || editingLayoutId) return;
+  if (
+    typeof event.button === 'number' &&
+    event.button !== 0 &&
+    event.pointerType !== 'touch'
+  ) {
+    return;
+  }
+  if (!(event.target instanceof Element)) return;
+  if (event.target.closest('button.saved-rename, button.saved-delete, .saved-rename-input')) {
+    return;
+  }
+  const row = event.target.closest('.saved-row');
+  if (!row || !el.savedList.contains(row) || row.classList.contains('saved-row--editing')) {
+    return;
+  }
+  if (layoutDrag) endLayoutDrag(false);
+  layoutDrag = {
+    pointerId: event.pointerId,
+    row,
+    startY: event.clientY,
+    moved: false,
+  };
+}
+
+function onLayoutPointerMove(event) {
+  if (!layoutDrag || event.pointerId !== layoutDrag.pointerId) return;
+  const dy = event.clientY - layoutDrag.startY;
+  if (!layoutDrag.moved) {
+    if (Math.abs(dy) < LAYOUT_DRAG_THRESHOLD) return;
+    layoutDrag.moved = true;
+    try {
+      layoutDrag.row.setPointerCapture(event.pointerId);
+    } catch {
+      // ignore
+    }
+    layoutDrag.row.classList.add('is-dragging');
+    el.savedList.classList.add('is-reordering');
+    if (document.documentElement) {
+      document.documentElement.classList.add('tvab-layout-dragging');
+    }
+  }
+  event.preventDefault();
+  event.stopPropagation();
+
+  const listRect = el.savedList.getBoundingClientRect();
+  if (event.clientY < listRect.top + 14) {
+    el.savedList.scrollTop -= 6;
+  } else if (event.clientY > listRect.bottom - 14) {
+    el.savedList.scrollTop += 6;
+  }
+
+  const siblings = Array.from(el.savedList.querySelectorAll('.saved-row')).filter(
+    (row) => row !== layoutDrag.row
+  );
+  let insertBefore = null;
+  for (const row of siblings) {
+    const rect = row.getBoundingClientRect();
+    if (event.clientY < rect.top + rect.height / 2) {
+      insertBefore = row;
+      break;
+    }
+  }
+  if (insertBefore) {
+    if (layoutDrag.row.nextElementSibling !== insertBefore) {
+      el.savedList.insertBefore(layoutDrag.row, insertBefore);
+    }
+  } else if (el.savedList.lastElementChild !== layoutDrag.row) {
+    el.savedList.appendChild(layoutDrag.row);
+  }
+}
+
+function onLayoutPointerUp(event) {
+  if (!layoutDrag || event.pointerId !== layoutDrag.pointerId) return;
+  endLayoutDrag(true);
+}
+
+function onLayoutPointerCancel(event) {
+  if (!layoutDrag || event.pointerId !== layoutDrag.pointerId) return;
+  endLayoutDrag(false);
+}
+
+if (el.savedList) {
+  el.savedList.addEventListener('pointerdown', onLayoutPointerDown);
+  el.savedList.addEventListener(
+    'click',
+    (event) => {
+      if (Date.now() < suppressLayoutClickUntil) {
+        suppressLayoutClickUntil = 0;
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    },
+    true
+  );
+  document.addEventListener('pointermove', onLayoutPointerMove);
+  document.addEventListener('pointerup', onLayoutPointerUp);
+  document.addEventListener('pointercancel', onLayoutPointerCancel);
 }
 
 async function getActiveTabContext() {

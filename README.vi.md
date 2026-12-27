@@ -116,7 +116,7 @@ Popup có giao diện 2 tab, mặc định mở **01 Chart split**: **01 Chart s
 | **Solo (1 chart)** | Về lại 1 chart: tách Split View và đóng cửa sổ chart dư do extension tạo. |
 | **Split 2** | Chia 2 chart TradingView thật cạnh nhau trong cùng 1 cửa sổ Chrome (Split View, Chrome 155+; trình duyệt cũ fallback 2 cửa sổ popup). |
 | **Split 4** | Mở 4 cửa sổ TradingView thật (2×2) kín màn hình hiện tại. |
-| **Saved layouts** | **+ Save current** lưu layout 1/2/4 chart đang mở (đọc mã + khung + trạng thái cuối cùng của chart — zoom/pan — từ chart); bấm vào layout đã lưu để mở lại và khôi phục đúng timeframe/zoom/vị trí cuối cùng của từng chart; nút bút chì để **đổi tên** (inline, Enter/lưu hoặc Esc/huỷ); nút × để xoá. |
+| **Saved layouts** | **+ Save current** lưu layout 1/2/4 chart đang mở (đọc mã + khung + trạng thái cuối cùng của chart — zoom/pan — từ chart); bấm vào layout đã lưu để mở lại và khôi phục đúng timeframe/zoom/vị trí cuối cùng của từng chart; **kéo hàng lên/xuống để đổi thứ tự** (thứ tự được lưu lại); nút bút chì để **đổi tên** (inline, Enter/lưu hoặc Esc/huỷ); nút × để xoá. |
 
 Badge trên icon: số màu đỏ = số popup đã đóng trên tab đó; `OFF` = extension đang tắt.
 

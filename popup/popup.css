@@ -1019,6 +1019,33 @@ button {
   border-top: 1px solid var(--line-soft);
 }
 
+.saved-row {
+  cursor: grab;
+}
+
+.saved-list.is-reordering {
+  user-select: none;
+}
+
+.saved-row.is-dragging {
+  opacity: 0.78;
+  background: var(--bg-raised);
+  box-shadow: inset 2px 0 0 var(--accent);
+  cursor: grabbing;
+  position: relative;
+  z-index: 1;
+}
+
+html.tvab-layout-dragging,
+html.tvab-layout-dragging * {
+  cursor: grabbing !important;
+  user-select: none !important;
+}
+
+.saved-row.is-dragging .saved-open {
+  cursor: grabbing;
+}
+
 .saved-open {
   display: flex;
   flex: 1;
@@ -1030,7 +1057,7 @@ button {
   background: transparent;
   color: inherit;
   text-align: left;
-  cursor: pointer;
+  cursor: grab;
   transition: background var(--dur-fast) ease;
 }
 

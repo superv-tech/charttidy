@@ -120,7 +120,7 @@ The popup has 2 tabs, with **01 Chart split** open by default: **01 Chart split*
 | **Solo (1 chart)** | Return to 1 chart: leaves Split View and closes extra extension-created chart windows. |
 | **Split 2** | Place 2 real TradingView charts side by side in the same Chrome window (Split View, Chrome 155+; older browsers fall back to 2 popup windows). |
 | **Split 4** | Open 4 real TradingView windows (2×2) filling the current screen. |
-| **Saved layouts** | **+ Save current** saves the open 1/2/4-chart layout (reads the real symbol + timeframe + chart view — zoom/pan — from the chart); click a saved layout to reopen it and restore each chart's last view/timeframe; pencil button to **rename** (inline, Enter/save or Esc/cancel); × button to delete. |
+| **Saved layouts** | **+ Save current** saves the open 1/2/4-chart layout (reads the real symbol + timeframe + chart view — zoom/pan — from the chart); click a saved layout to reopen it and restore each chart's last view/timeframe; **drag rows up/down to reorder** (order is saved); pencil button to **rename** (inline, Enter/save or Esc/cancel); × button to delete. |
 
 Badge on the icon: red number = popups closed on that tab; `OFF` = extension is off.
 
