@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ChartTidy — Block the noise. A tidy TradingView workspace in Chrome.</title>
+    <meta
+      name="description"
+      content="ChartTidy clears promo popups, banners, ad trackers and Watchlist clutter from TradingView web — and arranges real multi-chart layouts in Chrome. Local-only, Manifest V3, MIT."
+    />
+    <meta name="theme-color" content="#17181a" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="canonical" href="https://superv-tech.github.io/charttidy/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ChartTidy" />
+    <meta property="og:title" content="ChartTidy — Block the noise." />
+    <meta
+      property="og:description"
+      content="Clear promo popups, ads and trackers out of TradingView web. Arrange real multi-chart layouts in one window. Local-only Chrome extension."
+    />
+    <meta property="og:url" content="https://superv-tech.github.io/charttidy/" />
+    <meta
+      property="og:image"
+      content="https://superv-tech.github.io/charttidy/screenshots/cws/marquee-promo-tile-1400x560.png"
+    />
+    <meta property="og:image:width" content="1400" />
+    <meta property="og:image:height" content="560" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+    <link rel="alternate icon" href="assets/icon48.png" type="image/png" />
+    <link rel="apple-touch-icon" href="assets/icon128.png" />
+    <link
+      rel="preload"
+      href="assets/fonts/big-shoulders-display-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="assets/site.css" />
+    <script>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+    <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+
+    <!-- ─── Navigation ─────────────────────────────────── -->
+    <header class="nav" id="top">
+      <div class="rail nav-inner">
+        <a class="brand" href="#top" aria-label="ChartTidy home">
+          <svg class="brand-tile" viewBox="0 0 128 128" aria-hidden="true">
+            <rect width="128" height="128" fill="#f7f9fb" />
+            <rect x="3" y="3" width="122" height="122" fill="none" stroke="#17181a" stroke-width="6" />
+            <g transform="translate(8 8) scale(4.6667)" fill="none" stroke="#17181a" stroke-linecap="square">
+              <path d="M7 4v16M17 4v16" stroke-width="1.5" />
+              <rect x="4.5" y="8" width="5" height="7" fill="#17181a" stroke="none" />
+              <rect x="14.5" y="6" width="5" height="6" fill="#17181a" stroke="none" />
+              <path d="M2.5 21.5 21.5 2.5" stroke-width="2.6" />
+            </g>
+          </svg>
+          <span class="brand-word">CHART<em>/</em>TIDY</span>
+        </a>
+        <nav class="nav-links" id="nav-menu" aria-label="Primary">
+          <a href="#clearing" data-i18n="nav.clearing">Clearing</a>
+          <a href="#layouts" data-i18n="nav.layouts">Layouts</a>
+          <a href="#popup" data-i18n="nav.popup">Popup</a>
+          <a href="#privacy" data-i18n="nav.privacy">Privacy</a>
+          <a href="#install" data-i18n="nav.install">Install</a>
+        </nav>
+        <div class="nav-actions">
+          <button
+            class="lang-btn"
+            id="lang-btn"
+            type="button"
+            aria-label="Switch language to Vietnamese"
+            data-i18n-attr="aria-label:lang.label"
+          >
+            VI
+          </button>
+          <a
+            class="btn btn-ghost btn-sm"
+            href="https://github.com/superv-tech/charttidy"
+            target="_blank"
+            rel="noopener"
+          >
+            GitHub
+            <svg class="arr" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true">
+              <path d="M4 12 12 4M5.5 4H12v6.5" />
+            </svg>
+          </a>
+          <a class="btn btn-primary btn-sm" href="#install" data-i18n="nav.cta">Install</a>
+          <button
+            class="menu-btn"
+            id="menu-btn"
+            type="button"
+            aria-controls="nav-menu"
+            aria-expanded="false"
+            aria-label="Open menu"
+            data-i18n-attr="aria-label:menu.label"
+          >
+            <span></span><span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- ─── Hero ─────────────────────────────────────── -->
+      <section class="hero" id="hero" aria-labelledby="hero-title">
+        <div class="rail hero-rail">
+          <div class="hero-copy">
+            <p class="eyebrow hero-fade" style="--d: 60ms">TRADINGVIEW <span class="sep">//</span> WORKSPACE TOOLKIT</p>
+            <h1 id="hero-title" class="hero-title">
+              <span class="line"><span style="--d: 120ms">BLOCK THE</span></span>
+              <span class="line"><span style="--d: 230ms">NOISE<span class="sq" aria-hidden="true"></span></span></span>
+            </h1>
+            <p class="hero-lead hero-fade" style="--d: 520ms" data-i18n="hero.lead">
+              ChartTidy tidies your TradingView workspace in Chrome: promo popups and ad trackers out, Watchlist
+              folded on load, and real multi-chart layouts saved and reopened in one click.
+            </p>
+            <div class="hero-cta hero-fade" style="--d: 640ms">
+              <a class="btn btn-primary" href="#install">
+                <span data-i18n="hero.cta1">Install the extension</span>
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+                  <path d="M8 2v11M3.5 8.5 8 13l4.5-4.5" />
+                </svg>
+              </a>
+              <a class="btn btn-ghost" href="https://github.com/superv-tech/charttidy" target="_blank" rel="noopener">
+                <span data-i18n="hero.cta2">View on GitHub</span>
+                <svg class="arr" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true">
+                  <path d="M4 12 12 4M5.5 4H12v6.5" />
+                </svg>
+              </a>
+            </div>
+            <dl class="hero-specs hero-fade" style="--d: 760ms">
+              <div>
+                <dt data-i18n="hero.spec1.k">Version</dt>
+                <dd>v1.8.3</dd>
+              </div>
+              <div>
+                <dt data-i18n="hero.spec2.k">Build</dt>
+                <dd>Manifest V3</dd>
+              </div>
+              <div>
+                <dt data-i18n="hero.spec3.k">License</dt>
+                <dd>MIT</dd>
+              </div>
+              <div>
+                <dt data-i18n="hero.spec4.k">Data</dt>
+                <dd data-i18n="hero.spec4.v">Local only</dd>
+              </div>
+            </dl>
+          </div>
+          <div class="hero-visual" aria-hidden="true">
+            <canvas id="torus"></canvas>
+            <span class="hero-scan"></span>
+            <span class="hero-tag tl"><i class="dot"></i>SHIELD ON</span>
+            <span class="hero-tag br">LOCAL // ZERO TELEMETRY</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── Ticker ───────────────────────────────────── -->
+      <div class="ticker" aria-hidden="true">
+        <div class="ticker-track">
+          <ul class="ticker-list">
+            <li data-i18n="tick.1">Promo popups closed</li>
+            <li data-i18n="tick.2">Banners hidden</li>
+            <li data-i18n="tick.3">Ad &amp; tracker requests blocked</li>
+            <li data-i18n="tick.4">Watchlist on load</li>
+            <li data-i18n="tick.5">Split 2 · one window</li>
+            <li data-i18n="tick.6">Split 4 · 2×2 grid</li>
+            <li data-i18n="tick.7">Saved layouts</li>
+            <li data-i18n="tick.8">Zero telemetry</li>
+          </ul>
+          <ul class="ticker-list">
+            <li data-i18n="tick.1">Promo popups closed</li>
+            <li data-i18n="tick.2">Banners hidden</li>
+            <li data-i18n="tick.3">Ad &amp; tracker requests blocked</li>
+            <li data-i18n="tick.4">Watchlist on load</li>
+            <li data-i18n="tick.5">Split 2 · one window</li>
+            <li data-i18n="tick.6">Split 4 · 2×2 grid</li>
+            <li data-i18n="tick.7">Saved layouts</li>
+            <li data-i18n="tick.8">Zero telemetry</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ─── 01 · Clearing ────────────────────────────── -->
+      <section class="section clearing" id="clearing" aria-labelledby="clearing-title">
+        <div class="rail pad">
+          <header class="sec-head">
+            <p class="eyebrow" data-reveal>CHARTTIDY <span class="sep">//</span> CLEARING</p>
+            <h2 id="clearing-title" class="display h2" data-reveal="heading">
+              <span class="line"><span data-i18n="clearing.h2a">Three passes.</span></span>
+              <span class="line"><span><span data-i18n="clearing.h2b">One quiet chart</span><span class="sq" aria-hidden="true"></span></span></span>
+            </h2>
+            <p class="lead" data-reveal style="--d: 120ms" data-i18n="clearing.lead">
+              Every layer of noise leaves in turn. Scroll through to watch the workspace get tidy — the window below is
+              a drawn illustration.
+            </p>
+          </header>
+
+          <div class="clear-grid" id="clear-live">
+            <div class="clear-stage">
+              <div
+                class="clear-demo"
+                id="clear-demo"
+                data-step="3"
+                role="img"
+                aria-label="Illustration: ChartTidy closes promo popups and banners, blocks ad and tracker requests, then collapses the Watchlist sidebar on a TradingView chart."
+                data-i18n-attr="aria-label:clearing.demo.aria"
+              >
+                <div class="cd-bar" aria-hidden="true">
+                  <span class="cd-dots"><i></i><i></i><i></i></span>
+                  <span class="cd-url">tradingview.com/chart/XAUUSD/</span>
+                  <span class="cd-shield"><i></i>SHIELD ON</span>
+                </div>
+                <div class="cd-screen" aria-hidden="true">
+                  <div class="cd-rail"><i></i><i></i><i></i><i></i><i></i></div>
+                  <div class="cd-chart">
+                    <div class="cd-chart-top">
+                      <span class="cd-sym">OANDA:XAUUSD</span>
+                      <span class="cd-tf">1h</span>
+                      <span class="cd-ohlc">O 2,648.2 H 2,659.8 L 2,641.1 C 2,654.3</span>
+                      <span class="cd-live">MARKET OPEN</span>
+                    </div>
+                    <div class="cd-chart-body">
+                      <svg class="cd-svg" viewBox="0 0 400 210" preserveAspectRatio="none">
+                        <g class="cd-grid"><line x1="0" y1="35.0" x2="400" y2="35.0"/><line x1="0" y1="60.0" x2="400" y2="60.0"/><line x1="0" y1="85.0" x2="400" y2="85.0"/><line x1="0" y1="110.0" x2="400" y2="110.0"/><line x1="0" y1="135.0" x2="400" y2="135.0"/><line x1="40.0" y1="0" x2="40.0" y2="210"/><line x1="80.0" y1="0" x2="80.0" y2="210"/><line x1="120.0" y1="0" x2="120.0" y2="210"/><line x1="160.0" y1="0" x2="160.0" y2="210"/><line x1="200.0" y1="0" x2="200.0" y2="210"/><line x1="240.0" y1="0" x2="240.0" y2="210"/><line x1="280.0" y1="0" x2="280.0" y2="210"/><line x1="320.0" y1="0" x2="320.0" y2="210"/><line x1="360.0" y1="0" x2="360.0" y2="210"/></g>
+                        <g class="cd-candles"><line x1="10.8" y1="120.4" x2="10.8" y2="147.9" stroke="#ff9385" stroke-width="1" opacity=".7"/><rect x="8.3" y="122.2" width="5.0" height="13.7" fill="#ff9385" opacity="0.72"/><rect x="8.3" y="186.2" width="5.0" height="15.8" fill="#ff9385" opacity=".22"/><line x1="20.5" y1="135.4" x2="20.5" y2="151.6" stroke="#ff9385" stroke-width="1" opacity=".7"/><rect x="18.0" y="135.9" width="5.0" height="6.4" fill="#ff9385" opacity="0.72"/><rect x="18.0" y="188.9" width="5.0" height="13.1" fill="#ff9385" opacity=".22"/><line x1="30.3" y1="104.1" x2="30.3" y2="160.0" stroke="#84e0f7" stroke-width="1" opacity=".7"/><rect x="27.7" y="124.7" width="5.0" height="17.7" fill="#84e0f7" opacity="0.82"/><rect x="27.7" y="179.0" width="5.0" height="23.0" fill="#84e0f7" opacity=".22"/><line x1="39.9" y1="98.6" x2="39.9" y2="137.0" stroke="#84e0f7" stroke-width="1" opacity=".7"/><rect x="37.4" y="116.4" width="5.0" height="8.3" fill="#84e0f7" opacity="0.82"/><rect x="37.4" y="189.6" width="5.0" height="12.4" fill="#84e0f7" opacity=".22"/><line x1="49.6" y1="96.7" x2="49.6" y2="149.4" stroke="#ff9385" stroke-width="1" opacity=".7"/><rect x="47.1" y="116.4" width="5.0" height="14.0" fill="#ff9385" opacity="0.72"/><rect x="47.1" y="168.9" width="5.0" height="33.1" fill="#ff9385" opacity=".22"/><line x1="59.4" y1="121.9" x2="59.4" y2="141.7" stroke="#84e0f7" stroke-width="1" opacity=".7"/><rect x="56.8" y="125.6" width="5.0" height="4.7" fill="#84e0f7" opacity="0.82"/><rect x="56.8" y="185.3" width="5.0" height="16.7" fill="#84e0f7" opacity=".22"/><line x1="69.0" y1="86.7" x2="69.0" y2="128.8" stroke="#84e0f7" stroke-width="1" opacity=".7"/><rect x="66.5" y="103.7" width="5.0" height="22.0" fill="#84e0f7" opacity="0.82"/><rect x="66.5" y="170.4" width="5.0" height="31.6" fill="#84e0f7" opacity=".22"/><line x1="78.7" y1="102.4" x2="78.7" y2="105.0" stroke="#ff9385" stroke-width="1" opacity=".7"/><rect x="76.2" y="103.7" width="5.0" height="1.6" fill="#ff9385" opacity="0.72"/><rect x="76.2" y="178.0" width="5.0" height="24.0" fill="#ff9385" opacity=".22"/><line x1="88.4" y1="72.8" x2="88.4" y2="118.6" stroke="#84e0f7" stroke-width="1" opacity=".7"/><rect x="85.9" y="90.3" width="5.0" height="14.2" fill="#84e0f7" opacity="0.82"/><rect x="85.9" y="182.1" width="5.0" height="19.9" fill="#84e0f7" opacity=".22"/><line x1="98.1" y1="74.5" x2="98.1" y2="105.0" stroke="#84e0f7" stroke-width="1" opacity=".7"/><rect x="95.6" y="88.9" width="5.0" height="1.6" fill="#84e0f7" opacity="0.82"/><rect x="95.6" y="173.3" width="5.0" height="28.7" fill="#84e0f7" opacity=".22"/><line x1="107.8" y1="61.6" x2="107.8" y2="91.0" stroke="#84e0f7" stroke-width="1" opacity=".7"/><rect x="105.3" y="70.9" width="5.0" height="18.1" fill="#84e0f7" opacity="0.82"/><rect x="105.3" y="187.0" width="5.0" height="15.0" fill="#84e0f7" opacity=".22"/><line x1="117.5" y1="68.2" x2="117.5" y2="87.4" stroke="#ff9385" stroke-width="1" opacity=".7"/><rect x="115.0" y="70.9" width="5.0" height="1.6" fill="#ff9385" opacity="0.72"/><rect x="115.0" y="176.6" width="5.0" height="25.4" fill="#ff9385" opacity=".22"/><line x1="127.2" y1="49.0" x2="127.2" y2="76.0" stroke="#84e0f7" stroke-width="1" opacity=".7"/><rect x="124.7" y="57.0" width="5.0" height="14.5" fill="#84e0f7" opacity="0.82"/><rect x="124.7" y="184.9" width="5.0" height="17.1" fill="#84e0f7" opacity=".22"/><line x1="136.9" y1="51.3" x2="136.9" y2="85.7" stroke="#ff9385" stroke-width="1" opacity=".7"/><rect x="134.4" y="57.0" width="5.0" height="21.8" fill="#ff9385" opacity="0.72"/><rect x="134.4" y="159.0" width="5.0" height="43.0" fill="#ff9385" opacity=".22"/><line x1="146.6" y1="54.0" x2="146.6" y2="96.8" stroke="#84e0f7" stroke-width="1" opacity=".7"/><rect x="144.1" y="58.0" width="5.0" height="20.8" fill="#84e0f7" opacity="0.82"/><rect x="144.1" y="166.9" width="5.0" height="35.1" fill="#84e0f7" opacity=".22"/><line x1="156.3" y1="51.5" x2="156.3" y2="67.4" stroke="#ff9385" stroke-width="1" opacity=".7"/><rect x="153.8" y="58.0" width="5.0" height="6.7" fill="#ff9385" opacity="0.72"/><rect x="153.8" y="156.5" width="5.0" height="45.5" fill="#ff9385" opacity=".22"/><line x1="166.0" y1="45.7" x2="166.0" y2="97.6" stroke="#ff9385" stroke-width="1" opacity=".7"/><rect x="163.5" y="64.7" width="5.0" height="16.2" fill="#ff9385" opacity="0.72"/><rect x="163.5" y="170.7" width="5.0" height="31.3" fill="#ff9385" opacity=".22"/><line x1="175.7" y1="61.7" x2="175.7" y2="83.4" stroke="#84e0f7" stroke-width="1" opacity=".7"/><rect x="173.2" y="68.1" width="5.0" height="12.9" fill="#84e0f7" opacity="0.82"/><rect x="173.2" y="168.8" width="5.0" height="33.2" fill="#84e0f7" opacity=".22"/><line x1="185.4" y1="63.0" x2="185.4" y2="92.9" stroke="#ff9385" stroke-width="1" opacity=".7"/><rect x="182.9" y="68.1" width="5.0" height="12.4" fill="#ff9385" opacity="0.72"/><rect x="182.9" y="163.9" width="5.0" height="38.1" fill="#ff9385" opacity=".22"/><line x1="195.1" y1="69.8" x2="195.1" y2="85.1" stroke="#84e0f7" stroke-width="1" opacity=".7"/><rect x="192.6" y="74.1" width="5.0" height="6.3" fill="#84e0f7" opacity="0.82"/><rect x="192.6" y="163.9" width="5.0" height="38.1" fill="#84e0f7" opacity=".22"/><line x1="204.8" y1="39.1" x2="204.8" y2="88.5" stroke="#84e0f7" stroke-width="1" opacity=".7"/><rect x="202.3" y="56.0" width="5.0" height="18.1" fill="#84e0f7" opacity="0.82"/><rect x="202.3" y="160.2" width="5.0" height="41.8" fill="#84e0f7" opacity=".22"/><line x1="214.5" y1="52.8" x2="214.5" y2="61.2" stroke="#ff9385" stroke-width="1" opacity=".7"/><rect x="212.0" y="56.0" width="5.0" height="2.6" fill="#ff9385" opacity="0.72"/><rect x="212.0" y="168.0" width="5.0" height="34.0" fill="#ff9385" opacity=".22"/><line x1="224.2" y1="28.9" x2="224.2" y2="67.4" stroke="#84e0f7" stroke-width="1" opacity=".7"/><rect x="221.7" y="49.3" width="5.0" height="9.3" fill="#84e0f7" opacity="0.82"/><rect x="221.7" y="162.6" width="5.0" height="39.4" fill="#84e0f7" opacity=".22"/><line x1="233.9" y1="48.3" x2="233.9" y2="51.7" stroke="#ff9385" stroke-width="1" opacity=".7"/><rect x="231.4" y="49.3" width="5.0" height="1.6" fill="#ff9385" opacity="0.72"/><rect x="231.4" y="160.5" width="5.0" height="41.5" fill="#ff9385" opacity=".22"/><line x1="243.6" y1="10.0" x2="243.6" y2="53.5" stroke="#84e0f7" stroke-width="1" opacity=".7"/><rect x="241.1" y="26.5" width="5.0" height="23.5" fill="#84e0f7" opacity="0.82"/><rect x="241.1" y="181.9" width="5.0" height="20.1" fill="#84e0f7" opacity=".22"/><line x1="253.3" y1="16.4" x2="253.3" y2="53.2" stroke="#ff9385" stroke-width="1" opacity=".7"/><rect x="250.8" y="26.5" width="5.0" height="9.2" fill="#ff9385" opacity="0.72"/><rect x="250.8" y="168.2" width="5.0" height="33.8" fill="#ff9385" opacity=".22"/><line x1="263.1" y1="29.2" x2="263.1" y2="61.4" stroke="#ff9385" stroke-width="1" opacity=".7"/><rect x="260.5" y="35.8" width="5.0" height="14.6" fill="#ff9385" opacity="0.72"/><rect x="260.5" y="185.1" width="5.0" height="16.9" fill="#ff9385" opacity=".22"/><line x1="272.8" y1="50.2" x2="272.8" y2="70.8" stroke="#ff9385" stroke-width="1" opacity=".7"/><rect x="270.2" y="50.4" width="5.0" height="7.0" fill="#ff9385" opacity="0.72"/><rect x="270.2" y="182.5" width="5.0" height="19.5" fill="#ff9385" opacity=".22"/><line x1="282.4" y1="52.1" x2="282.4" y2="75.1" stroke="#ff9385" stroke-width="1" opacity=".7"/><rect x="279.9" y="57.4" width="5.0" height="5.5" fill="#ff9385" opacity="0.72"/><rect x="279.9" y="173.8" width="5.0" height="28.2" fill="#ff9385" opacity=".22"/><line x1="292.1" y1="50.4" x2="292.1" y2="71.0" stroke="#ff9385" stroke-width="1" opacity=".7"/><rect x="289.6" y="62.9" width="5.0" height="3.4" fill="#ff9385" opacity="0.72"/><rect x="289.6" y="182.1" width="5.0" height="19.9" fill="#ff9385" opacity=".22"/><line x1="301.9" y1="46.9" x2="301.9" y2="81.7" stroke="#ff9385" stroke-width="1" opacity=".7"/><rect x="299.3" y="66.2" width="5.0" height="10.6" fill="#ff9385" opacity="0.72"/><rect x="299.3" y="168.1" width="5.0" height="33.9" fill="#ff9385" opacity=".22"/><line x1="311.6" y1="51.9" x2="311.6" y2="95.9" stroke="#84e0f7" stroke-width="1" opacity=".7"/><rect x="309.0" y="63.7" width="5.0" height="13.1" fill="#84e0f7" opacity="0.82"/><rect x="309.0" y="191.3" width="5.0" height="10.7" fill="#84e0f7" opacity=".22"/><line x1="321.3" y1="52.5" x2="321.3" y2="92.6" stroke="#ff9385" stroke-width="1" opacity=".7"/><rect x="318.7" y="63.7" width="5.0" height="18.5" fill="#ff9385" opacity="0.72"/><rect x="318.7" y="167.2" width="5.0" height="34.8" fill="#ff9385" opacity=".22"/><line x1="330.9" y1="52.4" x2="330.9" y2="99.1" stroke="#84e0f7" stroke-width="1" opacity=".7"/><rect x="328.4" y="67.1" width="5.0" height="15.1" fill="#84e0f7" opacity="0.82"/><rect x="328.4" y="184.0" width="5.0" height="18.0" fill="#84e0f7" opacity=".22"/><line x1="340.6" y1="52.9" x2="340.6" y2="70.7" stroke="#ff9385" stroke-width="1" opacity=".7"/><rect x="338.1" y="67.1" width="5.0" height="2.6" fill="#ff9385" opacity="0.72"/><rect x="338.1" y="183.2" width="5.0" height="18.8" fill="#ff9385" opacity=".22"/><line x1="350.4" y1="53.9" x2="350.4" y2="95.7" stroke="#ff9385" stroke-width="1" opacity=".7"/><rect x="347.8" y="69.7" width="5.0" height="5.9" fill="#ff9385" opacity="0.72"/><rect x="347.8" y="191.0" width="5.0" height="11.0" fill="#ff9385" opacity=".22"/><line x1="360.1" y1="68.2" x2="360.1" y2="88.9" stroke="#84e0f7" stroke-width="1" opacity=".7"/><rect x="357.5" y="74.4" width="5.0" height="1.6" fill="#84e0f7" opacity="0.82"/><rect x="357.5" y="174.6" width="5.0" height="27.4" fill="#84e0f7" opacity=".22"/><line x1="369.8" y1="69.2" x2="369.8" y2="91.4" stroke="#ff9385" stroke-width="1" opacity=".7"/><rect x="367.2" y="74.4" width="5.0" height="2.1" fill="#ff9385" opacity="0.72"/><rect x="367.2" y="178.8" width="5.0" height="23.2" fill="#ff9385" opacity=".22"/><line x1="379.4" y1="59.1" x2="379.4" y2="112.0" stroke="#ff9385" stroke-width="1" opacity=".7"/><rect x="376.9" y="76.5" width="5.0" height="20.3" fill="#ff9385" opacity="0.72"/><rect x="376.9" y="168.5" width="5.0" height="33.5" fill="#ff9385" opacity=".22"/><line x1="389.1" y1="73.0" x2="389.1" y2="117.5" stroke="#84e0f7" stroke-width="1" opacity=".7"/><rect x="386.6" y="84.1" width="5.0" height="12.8" fill="#84e0f7" opacity="0.82"/><rect x="386.6" y="166.4" width="5.0" height="35.6" fill="#84e0f7" opacity=".22"/></g>
+                      </svg>
+                      <div class="cd-axis"><span>2,660</span><span>2,650</span><span>2,640</span></div>
+                    </div>
+                    <div class="cd-chart-foot"><span>Vol · 48.2K</span><span>15:30:00 UTC</span></div>
+                  </div>
+                  <aside class="cd-watchlist">
+                    <div class="cd-wl-inner">
+                      <div class="cd-wl-head">WATCHLIST</div>
+                      <ul>
+                        <li><span>XAUUSD</span><span>2,654.32</span><em class="up">+0.42%</em></li>
+                        <li><span>BTCUSDT</span><span>96,240.10</span><em class="up">+1.18%</em></li>
+                        <li><span>EURUSD</span><span>1.08420</span><em class="down">−0.21%</em></li>
+                        <li><span>US500</span><span>5,432.60</span><em class="up">+0.64%</em></li>
+                        <li><span>DXY</span><span>104.18</span><em class="down">−0.12%</em></li>
+                        <li><span>GBPUSD</span><span>1.27140</span><em class="up">+0.08%</em></li>
+                      </ul>
+                    </div>
+                  </aside>
+
+                  <div class="cd-banner sale" style="--i: 2">
+                    <strong>UP TO 70% OFF</strong><span>Explore offers</span><b>×</b>
+                  </div>
+                  <div class="cd-dialog promo" style="--i: 0">
+                    <span class="cd-tag">LIMITED OFFER</span>
+                    <strong class="cd-big">50% OFF</strong>
+                    <span class="cd-countdown">Offer ends in 04:12:38</span>
+                    <span class="cd-btnfake">Upgrade now</span>
+                  </div>
+                  <div class="cd-dialog paywall" style="--i: 1">
+                    <span class="cd-tag warn">AD BLOCKER DETECTED</span>
+                    <strong class="cd-mid">Upgrade to ad-free</strong>
+                    <span class="cd-small">You're using the free, ad-supported plan.</span>
+                    <span class="cd-btnfake ghost">See plans</span>
+                  </div>
+                  <div class="cd-banner payfail" style="--i: 3">
+                    <span>Payment didn't go through. Your Essential subscription was suspended.</span>
+                    <b>Reactivate</b><b>×</b>
+                  </div>
+
+                  <div class="cd-network">
+                    <div class="cd-net-head">
+                      <span>NETWORK // DECLARATIVE NET REQUEST</span>
+                      <span class="cd-net-count">8 BLOCKED</span>
+                    </div>
+                    <ul>
+                      <li style="--i: 0"><span class="cd-host">doubleclick.net</span><span class="cd-path">/ads/ads.js</span><em>BLOCKED</em></li>
+                      <li style="--i: 1"><span class="cd-host">google-analytics.com</span><span class="cd-path">/g/collect</span><em>BLOCKED</em></li>
+                      <li style="--i: 2"><span class="cd-host">googletagmanager.com</span><span class="cd-path">/gtm.js</span><em>BLOCKED</em></li>
+                      <li style="--i: 3"><span class="cd-host">connect.facebook.net</span><span class="cd-path">/fbevents.js</span><em>BLOCKED</em></li>
+                      <li style="--i: 4"><span class="cd-host">hotjar.com</span><span class="cd-path">/c/hotjar-…js</span><em>BLOCKED</em></li>
+                      <li style="--i: 5"><span class="cd-host">criteo.com</span><span class="cd-path">/delivery/rta.js</span><em>BLOCKED</em></li>
+                      <li style="--i: 6"><span class="cd-host">taboola.com</span><span class="cd-path">/libtrc/loader.js</span><em>BLOCKED</em></li>
+                      <li style="--i: 7"><span class="cd-host">outbrain.com</span><span class="cd-path">/outbrain.js</span><em>BLOCKED</em></li>
+                    </ul>
+                  </div>
+
+                  <div class="cd-counter">
+                    <span>CLOSED ON THIS TAB</span>
+                    <strong><span class="cd-count-num">7</span></strong>
+                  </div>
+                  <div class="cd-toast">WATCHLIST COLLAPSED — REOPEN ANY TIME</div>
+                  <div class="cd-scan"></div>
+                </div>
+              </div>
+              <p class="stage-note" data-i18n="clearing.note">Illustration — the counter is simulated. Real captures are further down.</p>
+            </div>
+
+            <ol class="clear-steps">
+              <li class="cstep" data-step-index="0">
+                <span class="cstep-idx">01</span>
+                <h3 data-i18n="clearing.s1.t">Popups, banners, dialogs</h3>
+                <p data-i18n="clearing.s1.b">
+                  Coupon, sale, countdown and upgrade modals close through the app's own Close button, so the backdrop
+                  and scroll unlock cleanly. Payment-failure banners and the ad-blocker dialog go too.
+                </p>
+              </li>
+              <li class="cstep" data-step-index="1">
+                <span class="cstep-idx">02</span>
+                <h3 data-i18n="clearing.s2.t">Ads &amp; tracker requests</h3>
+                <p data-i18n="clearing.s2.b">
+                  A bundled ruleset blocks requests to known ad and analytics domains — DoubleClick, Google Analytics,
+                  Tag Manager, Facebook Pixel, Hotjar, Criteo, Taboola, Outbrain — only when tradingview.com started
+                  the request.
+                </p>
+              </li>
+              <li class="cstep" data-step-index="2">
+                <span class="cstep-idx">03</span>
+                <h3 data-i18n="clearing.s3.t">Watchlist on load</h3>
+                <p data-i18n="clearing.s3.b">
+                  When a chart loads, the right-hand Watchlist folds away once. Open it again whenever you like —
+                  ChartTidy won't close it twice on the same page load.
+                </p>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── 02 · Layouts ─────────────────────────────── -->
+      <section class="section deep layouts" id="layouts" aria-labelledby="layouts-title">
+        <div class="rail pad">
+          <header class="sec-head split-head">
+            <div>
+              <p class="eyebrow" data-reveal>CHARTTIDY <span class="sep">//</span> CHART LAYOUTS</p>
+              <h2 id="layouts-title" class="display h2" data-reveal="heading">
+                <span class="line"><span data-i18n="layouts.h2a">Every chart.</span></span>
+                <span class="line"><span><span data-i18n="layouts.h2b">One deck</span><span class="sq" aria-hidden="true"></span></span></span>
+              </h2>
+            </div>
+            <p class="lead" data-reveal style="--d: 140ms" data-i18n="layouts.lead">
+              Real TradingView charts — your session, indicators and drawings — arranged your way. No embedded
+              widgets. No toy charts.
+            </p>
+          </header>
+
+          <div class="deck-wrap" data-reveal>
+            <div class="deck-tabs" role="tablist" aria-label="Chart layout mode">
+              <button class="deck-tab" id="tab-solo" role="tab" aria-selected="false" aria-controls="deck-panel" tabindex="-1" data-mode="solo" type="button">
+                <span class="tname"><span class="tnum">01</span><span data-i18n="layouts.tab1">Solo</span></span>
+                <span class="tsub" data-i18n="layouts.tab1s">1 chart</span>
+              </button>
+              <button class="deck-tab is-active" id="tab-split2" role="tab" aria-selected="true" aria-controls="deck-panel" tabindex="0" data-mode="split2" type="button">
+                <span class="tname"><span class="tnum">02</span>Split 2</span>
+                <span class="tsub" data-i18n="layouts.tab2s">1 window</span>
+              </button>
+              <button class="deck-tab" id="tab-split4" role="tab" aria-selected="false" aria-controls="deck-panel" tabindex="-1" data-mode="split4" type="button">
+                <span class="tname"><span class="tnum">03</span>Split 4</span>
+                <span class="tsub" data-i18n="layouts.tab3s">2×2 grid</span>
+              </button>
+            </div>
+
+            <div class="deck-panel" id="deck-panel" role="tabpanel" aria-labelledby="tab-split2">
+              <div class="deck-stage">
+                <div class="deck-frame bracket" id="deck" data-mode="split2">
+                  <div class="deck-inner" aria-hidden="true">
+                    <div class="pane">
+                      <div class="pane-body">
+                        <div class="pane-top"><span class="pane-sym">OANDA:XAUUSD</span><span class="pane-tf">1h</span><span class="pane-tag">CHART 1</span></div>
+                        <svg class="pane-spark" viewBox="0 0 200 80" preserveAspectRatio="none">
+                          <path class="area" d="M0 58 L14 52 L26 56 L38 44 L50 48 L62 36 L74 40 L86 30 L98 34 L110 22 L122 28 L134 18 L146 24 L158 14 L170 20 L182 10 L200 14 L200 80 L0 80 Z" fill="#84e0f7" />
+                          <path d="M0 58 L14 52 L26 56 L38 44 L50 48 L62 36 L74 40 L86 30 L98 34 L110 22 L122 28 L134 18 L146 24 L158 14 L170 20 L182 10 L200 14" fill="none" stroke="#84e0f7" stroke-width="2" vector-effect="non-scaling-stroke" />
+                        </svg>
+                        <div class="pane-foot"><span class="pane-price">2,654.32</span><span class="pane-chg up">+0.42%</span></div>
+                      </div>
+                    </div>
+                    <div class="pane">
+                      <div class="pane-body">
+                        <div class="pane-top"><span class="pane-sym">BINANCE:BTCUSDT</span><span class="pane-tf">1h</span><span class="pane-tag">CHART 2</span></div>
+                        <svg class="pane-spark" viewBox="0 0 200 80" preserveAspectRatio="none">
+                          <path class="area" d="M0 30 L12 42 L24 34 L36 48 L48 40 L60 54 L72 46 L84 60 L96 50 L108 62 L120 44 L132 52 L144 38 L156 46 L170 30 L184 36 L200 24 L200 80 L0 80 Z" fill="#f7f9fb" />
+                          <path d="M0 30 L12 42 L24 34 L36 48 L48 40 L60 54 L72 46 L84 60 L96 50 L108 62 L120 44 L132 52 L144 38 L156 46 L170 30 L184 36 L200 24" fill="none" stroke="#f7f9fb" stroke-width="2" vector-effect="non-scaling-stroke" />
+                        </svg>
+                        <div class="pane-foot"><span class="pane-price">96,240.10</span><span class="pane-chg up">+1.18%</span></div>
+                      </div>
+                    </div>
+                    <div class="pane">
+                      <div class="pane-body">
+                        <div class="pane-top"><span class="pane-sym">FX:EURUSD</span><span class="pane-tf">1h</span><span class="pane-tag">CHART 3</span></div>
+                        <svg class="pane-spark" viewBox="0 0 200 80" preserveAspectRatio="none">
+                          <path class="area" d="M0 24 L14 30 L28 26 L42 38 L56 34 L70 44 L84 40 L98 50 L112 46 L126 56 L140 52 L154 60 L168 56 L184 64 L200 60 L200 80 L0 80 Z" fill="#ff9385" />
+                          <path d="M0 24 L14 30 L28 26 L42 38 L56 34 L70 44 L84 40 L98 50 L112 46 L126 56 L140 52 L154 60 L168 56 L184 64 L200 60" fill="none" stroke="#ff9385" stroke-width="2" vector-effect="non-scaling-stroke" />
+                        </svg>
+                        <div class="pane-foot"><span class="pane-price">1.08420</span><span class="pane-chg down">−0.21%</span></div>
+                      </div>
+                    </div>
+                    <div class="pane">
+                      <div class="pane-body">
+                        <div class="pane-top"><span class="pane-sym">CAPITALCOM:US500</span><span class="pane-tf">1h</span><span class="pane-tag">CHART 4</span></div>
+                        <svg class="pane-spark" viewBox="0 0 200 80" preserveAspectRatio="none">
+                          <path class="area" d="M0 62 L12 56 L26 60 L40 50 L54 54 L68 42 L82 48 L96 38 L110 42 L124 30 L138 36 L152 26 L166 30 L182 18 L200 22 L200 80 L0 80 Z" fill="#a9ecff" />
+                          <path d="M0 62 L12 56 L26 60 L40 50 L54 54 L68 42 L82 48 L96 38 L110 42 L124 30 L138 36 L152 26 L166 30 L182 18 L200 22" fill="none" stroke="#a9ecff" stroke-width="2" vector-effect="non-scaling-stroke" />
+                        </svg>
+                        <div class="pane-foot"><span class="pane-price">5,432.60</span><span class="pane-chg up">+0.64%</span></div>
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    class="swap-btn"
+                    id="swap-btn"
+                    type="button"
+                    aria-label="Swap chart positions"
+                    data-i18n-attr="aria-label:layouts.swap.aria"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true">
+                      <path d="M4 8h13M13 3.5 17.5 8 13 12.5M20 16H7M11 11.5 6.5 16 11 20.5" />
+                    </svg>
+                  </button>
+                </div>
+                <p class="deck-hint" data-i18n="layouts.hint">Click the swap button at the junction — just like in the extension.</p>
+              </div>
+
+              <div class="deck-side">
+                <div class="deck-mode" data-mode-copy="solo" hidden>
+                  <h3><span class="k">01</span><span data-i18n="layouts.solo.t">Solo — 1 chart</span></h3>
+                  <p data-i18n="layouts.solo.b">
+                    Back to one chart. Leaves Split View and closes only the extra chart windows ChartTidy created.
+                  </p>
+                </div>
+                <div class="deck-mode" data-mode-copy="split2">
+                  <h3><span class="k">02</span><span data-i18n="layouts.split2.t">Split 2 — 1 window</span></h3>
+                  <p data-i18n="layouts.split2.b">
+                    Two real TradingView charts side by side in the same Chrome window (Chrome 155+ Split View). Your
+                    active tab stays on the left — no reload. Older browsers get two side-by-side popup windows.
+                  </p>
+                </div>
+                <div class="deck-mode" data-mode-copy="split4" hidden>
+                  <h3><span class="k">03</span><span data-i18n="layouts.split4.t">Split 4 — 2×2 grid</span></h3>
+                  <p data-i18n="layouts.split4.b">
+                    Four real chart windows tiled 2×2 across the screen. Windows ChartTidy created earlier are
+                    repositioned and reused — your charts keep the indicators you set.
+                  </p>
+                </div>
+                <ul class="deck-notes">
+                  <li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square" aria-hidden="true"><path d="M4 8h13M13 3.5 17.5 8 13 12.5M20 16H7M11 11.5 6.5 16 11 20.5" /></svg>
+                    <span data-i18n-html="layouts.note1"><strong>Swap at the junction.</strong> In the extension, click the square button to trade chart positions without a reload; drag it along the divider to move it.</span>
+                  </li>
+                  <li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square" aria-hidden="true"><rect x="4" y="5" width="16" height="14" /><path d="M4 9h16M9 9v10" /></svg>
+                    <span data-i18n-html="layouts.note2"><strong>Your windows stay yours.</strong> Tabs and windows you opened yourself are never closed or moved.</span>
+                  </li>
+                  <li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square" aria-hidden="true"><rect x="3" y="4" width="18" height="16" /><path d="M12 4v16M3 12h18" /></svg>
+                    <span data-i18n-html="layouts.note3"><strong>Split View is 2 tabs in 1 window.</strong> TradingView's native in-tab layouts stay a TradingView plan feature; ChartTidy doesn't unlock them.</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <figure class="capture" data-reveal>
+            <div class="capture-frame bracket">
+              <img
+                src="screenshots/cws/01-split-view-1280x800.png"
+                width="1280"
+                height="800"
+                loading="lazy"
+                alt="Real capture: two TradingView charts side by side in one Chrome window, shown by ChartTidy Split View with the swap button on the divider."
+                data-i18n-attr="alt:layouts.capture.alt"
+              />
+            </div>
+            <figcaption data-i18n="layouts.capture.cap">
+              Real capture — two real TradingView charts side by side in one Chrome window (Split View, Chrome 155+).
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ─── 03 · Popup ───────────────────────────────── -->
+      <section class="section popup" id="popup" aria-labelledby="popup-title">
+        <div class="rail pad">
+          <header class="sec-head split-head">
+            <div>
+              <p class="eyebrow" data-reveal>CHARTTIDY <span class="sep">//</span> POPUP</p>
+              <h2 id="popup-title" class="display h2" data-reveal="heading">
+                <span class="line"><span data-i18n="popup.h2a">One popup.</span></span>
+                <span class="line"><span data-i18n="popup.h2b">Every switch.</span></span>
+              </h2>
+            </div>
+            <p class="lead" data-reveal style="--d: 140ms" data-i18n="popup.lead">
+              400 pixels wide and done in a click: two tabs, every toggle, live counters and your saved layouts.
+            </p>
+          </header>
+
+          <div class="popup-grid">
+            <div class="popup-stage" data-reveal>
+              <div class="popup-tabs" role="tablist" aria-label="Popup tab preview">
+                <button class="popup-tab is-active" id="ptab-split" role="tab" aria-selected="true" aria-controls="popup-panel" tabindex="0" data-popup="split" type="button">
+                  <span class="tnum">01</span><span data-i18n="popup.tab1">Chart split</span>
+                </button>
+                <button class="popup-tab" id="ptab-shield" role="tab" aria-selected="false" aria-controls="popup-panel" tabindex="-1" data-popup="shield" type="button">
+                  <span class="tnum">02</span><span data-i18n="popup.tab2">Shield</span>
+                </button>
+              </div>
+              <div class="popup-frame bracket" id="popup-panel" role="tabpanel" aria-labelledby="ptab-split">
+                <img
+                  class="popup-img"
+                  data-popup-img="split"
+                  src="screenshots/popup-chart-split.png"
+                  width="800"
+                  height="1154"
+                  loading="lazy"
+                  alt="ChartTidy popup, Chart split tab: Solo, Split 2, Split 4 tiles and two saved layouts."
+                  data-i18n-attr="alt:popup.img1.alt"
+                />
+                <img
+                  class="popup-img"
+                  data-popup-img="shield"
+                  src="screenshots/popup-shield.png"
+                  width="800"
+                  height="1154"
+                  loading="lazy"
+                  hidden
+                  alt="ChartTidy popup, Shield tab: blocking engine switches, closed counters and the Scan and close popups button."
+                  data-i18n-attr="alt:popup.img2.alt"
+                />
+                <span class="scanline" aria-hidden="true"></span>
+              </div>
+            </div>
+
+            <div class="popup-side" data-reveal style="--d: 120ms">
+              <div class="popup-list" data-popup-list="split">
+                <h3 data-i18n="popup.list1.h">01 // Chart split tab</h3>
+                <ul>
+                  <li>
+                    <span class="li-dot" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="popup.l1.t">Solo, Split 2, Split 4</strong>
+                      <span data-i18n="popup.l1.b">One slot, two side-by-side charts, or a 2×2 grid — pick a tile and the layout opens around your active chart.</span>
+                    </div>
+                  </li>
+                  <li>
+                    <span class="li-dot" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="popup.l2.t">Saved layouts</strong>
+                      <span data-i18n="popup.l2.b">+ Save current stores the open 1-, 2- or 4-chart setup with each chart's symbol, timeframe and view. Click a row to reopen it, drag rows to reorder, pencil to rename, × to delete.</span>
+                    </div>
+                  </li>
+                  <li>
+                    <span class="li-dot" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="popup.l3.t">Smart switching</strong>
+                      <span data-i18n="popup.l3.b">Layout already open? Clicking it jumps to that tab or window instead of opening a copy. A closed layout opens beside your current one.</span>
+                    </div>
+                  </li>
+                  <li>
+                    <span class="li-dot" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="popup.l4.t">View memory</strong>
+                      <span data-i18n="popup.l4.b">Timeframe, zoom, pan, chart type and price scale come back the way you left them — saved locally as you drag and change.</span>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="popup-list" data-popup-list="shield" hidden>
+                <h3 data-i18n="popup.list2.h">02 // Shield tab</h3>
+                <ul>
+                  <li>
+                    <span class="li-dot" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="popup.s1.t">Blocking engine</strong>
+                      <span data-i18n="popup.s1.b">One master switch. Off removes the hiding CSS, stops scanning and disables the network ruleset.</span>
+                    </div>
+                  </li>
+                  <li>
+                    <span class="li-dot" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="popup.s2.t">Three independent switches</strong>
+                      <span data-i18n="popup.s2.b">Promo popups, Ad &amp; tracker requests, and Watchlist on load — turn each layer on or off on its own.</span>
+                    </div>
+                  </li>
+                  <li>
+                    <span class="li-dot" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="popup.s3.t">Closed on this tab / Closed all time</strong>
+                      <span data-i18n="popup.s3.b">Two live counters. The toolbar badge shows the number closed on the current tab — or OFF when the extension is paused.</span>
+                    </div>
+                  </li>
+                  <li>
+                    <span class="li-dot" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="popup.s4.t">Scan &amp; close popups</strong>
+                      <span data-i18n="popup.s4.b">Rescans the current TradingView tab on demand — and injects the content script into tabs that were open before you installed ChartTidy.</span>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="popup-always">
+                <h3 data-i18n="popup.always.h">On every tab</h3>
+                <div class="popup-always-grid">
+                  <div>
+                    <strong data-i18n="popup.a1.t">Remembers each chart view</strong>
+                    <span data-i18n="popup.a1.b">Reopened charts and saved layouts return to their last timeframe, zoom and position.</span>
+                  </div>
+                  <div>
+                    <strong data-i18n="popup.a2.t">Restores window geometry</strong>
+                    <span data-i18n="popup.a2.b">Saved 2- and 4-window layouts reopen at the size and position you left them.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── 04 · Careful by default ──────────────────── -->
+      <section class="section deep careful" id="careful" aria-labelledby="careful-title">
+        <div class="rail pad">
+          <header class="sec-head">
+            <p class="eyebrow" data-reveal>CHARTTIDY <span class="sep">//</span> GUARDRAILS</p>
+            <h2 id="careful-title" class="display h2" data-reveal="heading">
+              <span class="line"><span data-i18n="careful.h2a">It closes noise.</span></span>
+              <span class="line"><span><span data-i18n="careful.h2b">Not your work</span><span class="sq" aria-hidden="true"></span></span></span>
+            </h2>
+            <p class="lead" data-reveal style="--d: 120ms" data-i18n="careful.lead">
+              ChartTidy reads page structure and text signals, closes politely through the app's own button, and
+              steps back when you meant to be there.
+            </p>
+          </header>
+
+          <div class="guard-grid">
+            <div class="guard-col closes" data-reveal>
+              <h3>
+                <span class="mark" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M4 12.5l5 5L20 6.5" /></svg>
+                </span>
+                <span data-i18n="careful.closes.h">Clears</span>
+              </h3>
+              <ul>
+                <li data-i18n="careful.closes.1">Coupon, sale, countdown and upgrade promo popups</li>
+                <li data-i18n="careful.closes.2">Floating promo banners with clear discount text</li>
+                <li data-i18n="careful.closes.3">Payment-failure and suspended-subscription banners — hidden wrappers come back when ChartTidy is turned off</li>
+                <li data-i18n="careful.closes.4">The “Ad blocker detected” ad-free paywall dialog</li>
+                <li data-i18n="careful.closes.5">The Watchlist sidebar once, when a chart loads</li>
+              </ul>
+            </div>
+            <div class="guard-col keeps" data-reveal style="--d: 120ms">
+              <h3>
+                <span class="mark" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M5 5l14 14M19 5 5 19" /></svg>
+                </span>
+                <span data-i18n="careful.keeps.h">Never touches</span>
+              </h3>
+              <ul>
+                <li data-i18n="careful.keeps.1">Modals with login or payment forms</li>
+                <li data-i18n="careful.keeps.2">An upgrade modal that opens within 4 seconds of you clicking Pricing, Upgrade or Subscribe</li>
+                <li data-i18n="careful.keeps.3">Non-promo dialogs, like a delete confirmation</li>
+                <li data-i18n="careful.keeps.4">Tabs and windows you opened yourself</li>
+                <li data-i18n="careful.keeps.5">Any website other than tradingview.com</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="pipeline" data-reveal>
+            <p class="eyebrow" data-i18n="careful.pipe.h">Each close, in order</p>
+            <ol class="pipeline-steps">
+              <li>
+                <span class="num">01</span>
+                <strong data-i18n="careful.pipe1.t">Detect</strong>
+                <span data-i18n="careful.pipe1.b">DOM class prefix or promo text signal</span>
+              </li>
+              <li>
+                <span class="num">02</span>
+                <strong data-i18n="careful.pipe2.t">Climb</strong>
+                <span data-i18n="careful.pipe2.b">Up to the highest modal root</span>
+              </li>
+              <li>
+                <span class="num">03</span>
+                <strong data-i18n="careful.pipe3.t">Click Close</strong>
+                <span data-i18n="careful.pipe3.b">The app's own button, so its state resets</span>
+              </li>
+              <li>
+                <span class="num">04</span>
+                <strong data-i18n="careful.pipe4.t">Fall back</strong>
+                <span data-i18n="careful.pipe4.b">Escape, remove the node, clear the backdrop, unlock scroll</span>
+              </li>
+            </ol>
+            <p class="pipeline-note" data-i18n="careful.pipe.note">
+              A matched promo modal is hidden with CSS :has() before it can flash. A MutationObserver plus a 2.5-second
+              scan keeps watch while the page is open.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── 05 · Privacy ─────────────────────────────── -->
+      <section class="section privacy" id="privacy" aria-labelledby="privacy-title">
+        <div class="rail pad">
+          <header class="sec-head">
+            <p class="eyebrow" data-reveal>CHARTTIDY <span class="sep">//</span> PRIVACY</p>
+            <h2 id="privacy-title" class="display h2" data-reveal="heading">
+              <span class="line"><span data-i18n="privacy.h2a">Runs local.</span></span>
+              <span class="line"><span><span data-i18n="privacy.h2b">Zero telemetry</span><span class="sq" aria-hidden="true"></span></span></span>
+            </h2>
+            <p class="lead" data-reveal style="--d: 120ms" data-i18n="privacy.lead">
+              No accounts, no analytics, no remote code, no backend. Settings, saved layouts and counters live in
+              Chrome's local storage — on your machine.
+            </p>
+          </header>
+
+          <div class="zero-row" data-reveal="stagger">
+            <div class="zero">
+              <span class="zero-num">0</span>
+              <span class="zero-lab" data-i18n="privacy.z1">Accounts</span>
+            </div>
+            <div class="zero">
+              <span class="zero-num">0</span>
+              <span class="zero-lab" data-i18n="privacy.z2">Analytics</span>
+            </div>
+            <div class="zero">
+              <span class="zero-num">0</span>
+              <span class="zero-lab" data-i18n="privacy.z3">Remote code</span>
+            </div>
+            <div class="zero">
+              <span class="zero-num">0</span>
+              <span class="zero-lab" data-i18n="privacy.z4">Data collected</span>
+            </div>
+          </div>
+
+          <div class="privacy-grid">
+            <div class="p-panel" data-reveal>
+              <div class="p-panel-head">
+                <span data-i18n="privacy.b1.head">Your browser // local boundary</span>
+                <span class="p-chip">LOCAL ONLY</span>
+              </div>
+              <div class="p-node">
+                <span class="p-node-k">content script</span>
+                <strong>*.tradingview.com</strong>
+                <span data-i18n="privacy.b1.n1">Closes promos, folds the Watchlist on chart pages, and reads the displayed symbol and timeframe only when you click Save current.</span>
+              </div>
+              <div class="p-node">
+                <span class="p-node-k">service worker</span>
+                <strong data-i18n="privacy.b1.n2t">Rules, badges, layout windows</strong>
+                <span data-i18n="privacy.b1.n2">Syncs the bundled ruleset switch, counts closed popups on the badge, and places Split View tabs or 2×2 windows. No network calls of its own.</span>
+              </div>
+              <div class="p-node">
+                <span class="p-node-k">chrome.storage.local</span>
+                <strong data-i18n="privacy.b1.n3t">Settings · saved layouts · counters</strong>
+                <span data-i18n="privacy.b1.n3">Stays on this device. Per-tab counters and created-window IDs live in session storage and clear when the browser session ends.</span>
+              </div>
+              <p class="p-panel-foot" data-i18n="privacy.b1.foot">Uninstalling the extension deletes its storage.</p>
+            </div>
+
+            <div class="p-panel" data-reveal style="--d: 140ms">
+              <div class="p-panel-head">
+                <span data-i18n="privacy.b2.head">Blocked at the edge // declarativeNetRequest</span>
+                <span class="p-chip warn" data-i18n="privacy.b2.chip">5 RULES</span>
+              </div>
+              <div class="p-flow" aria-hidden="true"></div>
+              <ul class="p-domains">
+                <li><span>ads.tradingview.com · promo.tradingview.com</span><em>BLOCKED</em></li>
+                <li><span>doubleclick.net</span><em>BLOCKED</em></li>
+                <li><span>google-analytics.com</span><em>BLOCKED</em></li>
+                <li><span>googletagmanager.com</span><em>BLOCKED</em></li>
+                <li><span>connect.facebook.net</span><em>BLOCKED</em></li>
+                <li><span>hotjar.com · clarity.ms</span><em>BLOCKED</em></li>
+                <li><span>criteo.com · taboola.com · outbrain.com</span><em>BLOCKED</em></li>
+              </ul>
+              <p class="p-panel-foot" data-i18n="privacy.b2.foot">
+                A bundled static ruleset — never fetched remotely — and only for requests started by tradingview.com.
+                Everything else on the web is left alone.
+              </p>
+            </div>
+          </div>
+
+          <div class="perm" data-reveal>
+            <h3 data-i18n="privacy.perm.h">Permissions, in plain words</h3>
+            <dl class="perm-list">
+              <div>
+                <dt><code>storage</code></dt>
+                <dd data-i18n="privacy.perm1">Keeps your switches, saved layouts and counters on this device.</dd>
+              </div>
+              <div>
+                <dt><code>scripting</code></dt>
+                <dd data-i18n="privacy.perm2">Rescans a TradingView tab on demand and reads the chart's symbol and timeframe when you save a layout.</dd>
+              </div>
+              <div>
+                <dt><code>declarativeNetRequest</code></dt>
+                <dd data-i18n="privacy.perm3">Runs the bundled 5-rule blocklist for requests started by tradingview.com.</dd>
+              </div>
+              <div>
+                <dt><code>*.tradingview.com</code></dt>
+                <dd data-i18n="privacy.perm4">ChartTidy only runs on TradingView pages. No other site is accessed.</dd>
+              </div>
+            </dl>
+            <p class="perm-foot">
+              <a class="tlink" href="privacy.html">
+                <span data-i18n="privacy.link">Read the full privacy policy</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── 06 · Install ─────────────────────────────── -->
+      <section class="section deep install" id="install" aria-labelledby="install-title">
+        <div class="rail pad">
+          <header class="sec-head">
+            <p class="eyebrow" data-reveal>CHARTTIDY <span class="sep">//</span> INSTALL</p>
+            <h2 id="install-title" class="display h2" data-reveal="heading">
+              <span class="line"><span data-i18n="install.h2a">Load it in</span></span>
+              <span class="line"><span><span data-i18n="install.h2b">about a minute</span><span class="sq" aria-hidden="true"></span></span></span>
+            </h2>
+            <p class="lead" data-reveal style="--d: 120ms" data-i18n="install.lead">
+              Install the unpacked build straight from GitHub. Works in Chrome, Edge, Brave and Cốc Cốc — no account,
+              no build step.
+            </p>
+          </header>
+
+          <div class="install-grid">
+            <div class="install-steps">
+              <article class="istep" data-reveal>
+                <span class="istep-num">01</span>
+                <div>
+                  <h3 data-i18n="install.s1.t">Get the source</h3>
+                  <p data-i18n="install.s1.b">Download the repository ZIP, or clone it:</p>
+                  <div class="cmd">
+                    <code id="clone-cmd">git clone https://github.com/superv-tech/charttidy.git</code>
+                    <button class="copy-btn" id="copy-btn" type="button" data-copy="git clone https://github.com/superv-tech/charttidy.git">
+                      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" /><path d="M11 5V2.5H2.5V11H5" /></svg>
+                      <span data-i18n="install.copy">Copy</span>
+                    </button>
+                  </div>
+                  <div class="istep-actions">
+                    <a class="btn btn-ghost btn-sm" href="https://github.com/superv-tech/charttidy/archive/refs/heads/main.zip" data-i18n="install.s1.zip">Download ZIP</a>
+                    <a class="tlink" href="https://github.com/superv-tech/charttidy" target="_blank" rel="noopener">
+                      <span data-i18n="install.s1.repo">Open the repository</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  </div>
+                </div>
+              </article>
+              <article class="istep" data-reveal>
+                <span class="istep-num">02</span>
+                <div>
+                  <h3 data-i18n="install.s2.t">Load it unpacked</h3>
+                  <p data-i18n-html="install.s2.b">
+                    Open <code>chrome://extensions</code> (Edge: <code>edge://extensions</code>), turn on
+                    <strong>Developer mode</strong>, click <strong>Load unpacked</strong> and pick the
+                    <code>charttidy</code> folder.
+                  </p>
+                </div>
+              </article>
+              <article class="istep" data-reveal>
+                <span class="istep-num">03</span>
+                <div>
+                  <h3 data-i18n="install.s3.t">Pin it. Open your chart.</h3>
+                  <p data-i18n-html="install.s3.b">
+                    Pin ChartTidy to the toolbar and reload <code>tradingview.com</code>. Already had a tab open? Click
+                    <strong>Scan &amp; close popups</strong> in the popup instead of reloading.
+                  </p>
+                </div>
+              </article>
+            </div>
+
+            <aside class="install-side bracket" data-reveal style="--d: 140ms">
+              <img
+                src="screenshots/cws/small-promo-tile-440x280.png"
+                width="440"
+                height="280"
+                loading="lazy"
+                alt="ChartTidy promo tile — BLOCK THE NOISE., with the Chart split and Shield popup previews."
+                data-i18n-attr="alt:install.tile.alt"
+              />
+              <h3 data-i18n="install.req.h">Requirements</h3>
+              <ul>
+                <li data-i18n="install.req.1">Chromium browser with Manifest V3 — Chrome 105+, Edge, Brave, Cốc Cốc</li>
+                <li data-i18n="install.req.2">Chrome 155+ for Split 2 in one window; older versions fall back to two popup windows</li>
+                <li data-i18n="install.req.3">Works on tradingview.com and its subdomains only</li>
+                <li data-i18n="install.req.4">No account, no sign-up, no build step</li>
+              </ul>
+              <a class="btn btn-primary" href="https://github.com/superv-tech/charttidy/archive/refs/heads/main.zip">
+                <span data-i18n="install.cta">Download ChartTidy</span>
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M8 2v11M3.5 8.5 8 13l4.5-4.5" /></svg>
+              </a>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── 07 · FAQ ─────────────────────────────────── -->
+      <section class="section faq" id="faq" aria-labelledby="faq-title">
+        <div class="rail pad">
+          <header class="sec-head split-head">
+            <div>
+              <p class="eyebrow" data-reveal>CHARTTIDY <span class="sep">//</span> FAQ</p>
+              <h2 id="faq-title" class="display h2" data-reveal="heading">
+                <span class="line"><span data-i18n="faq.h2a">Quick answers,</span></span>
+                <span class="line"><span data-i18n="faq.h2b">straight up.</span></span>
+              </h2>
+            </div>
+            <p class="lead" data-reveal style="--d: 140ms" data-i18n="faq.lead">
+              The fine print around TradingView plans, window behavior and where your data lives.
+            </p>
+          </header>
+
+          <div class="faq-list" data-reveal>
+            <details class="faq-item" open>
+              <summary>
+                <span data-i18n="faq.q1">Does ChartTidy unlock TradingView's paid multi-chart layouts?</span>
+                <span class="faq-plus" aria-hidden="true"></span>
+              </summary>
+              <p class="faq-a" data-i18n="faq.a1">
+                No. TradingView's native in-tab multi-chart layouts depend on your TradingView plan. ChartTidy arranges
+                real TradingView tabs and windows on your screen — it doesn't change what your plan includes, and it
+                never touches paid features.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>
+                <span data-i18n="faq.q2">Will it close a pricing or upgrade page I opened on purpose?</span>
+                <span class="faq-plus" aria-hidden="true"></span>
+              </summary>
+              <p class="faq-a" data-i18n="faq.a2">
+                No. If you just clicked Pricing, Upgrade or Subscribe, an upgrade modal that opens within the next 4
+                seconds is left alone. Modals with login or payment forms are never touched, and non-promo dialogs
+                such as delete confirmations stay put.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>
+                <span data-i18n="faq.q3">Why does Split 2 sometimes open two windows instead of one?</span>
+                <span class="faq-plus" aria-hidden="true"></span>
+              </summary>
+              <p class="faq-a" data-i18n="faq.a3">
+                Sitting side by side in one Chrome window uses the Chrome Split View API, available in Chrome 155+.
+                Older browsers fall back to two side-by-side popup windows. Either way, each pane is a real TradingView
+                chart with your own session, layouts, indicators and drawings.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>
+                <span data-i18n="faq.q4">Does it block ads on other websites?</span>
+                <span class="faq-plus" aria-hidden="true"></span>
+              </summary>
+              <p class="faq-a" data-i18n="faq.a4">
+                No. ChartTidy only runs on tradingview.com and its subdomains, and its bundled network rules only block
+                requests initiated by tradingview.com. Other websites are not read, changed or slowed down.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>
+                <span data-i18n="faq.q5">Do indicators and crosshairs sync between charts?</span>
+                <span class="faq-plus" aria-hidden="true"></span>
+              </summary>
+              <p class="faq-a" data-i18n="faq.a5">
+                No. Each chart is a real TradingView app, so crosshair and indicators aren't synced between charts, and
+                each window uses its own RAM. Native ads inside chart or ideas content that load from no ad domain may
+                not be detected either.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>
+                <span data-i18n="faq.q6">Where are my settings and saved layouts stored?</span>
+                <span class="faq-plus" aria-hidden="true"></span>
+              </summary>
+              <p class="faq-a" data-i18n="faq.a6">
+                Locally, through Chrome's storage API: settings, saved layouts and lifetime counters in
+                chrome.storage.local; per-tab counters and created-window IDs in chrome.storage.session. Nothing leaves
+                your browser, and uninstalling the extension deletes its storage.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>
+                <span data-i18n="faq.q7">How do I save a layout and get the same view back?</span>
+                <span class="faq-plus" aria-hidden="true"></span>
+              </summary>
+              <p class="faq-a" data-i18n="faq.a7">
+                In the Chart split tab, click + Save current. ChartTidy stores the open 1-, 2- or 4-chart layout with
+                each chart's symbol, timeframe and view — zoom, pan, chart type and price scale. Click a saved row to
+                reopen it; drag rows to reorder, use the pencil to rename, × to delete.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>
+                <span data-i18n="faq.q8">Is ChartTidy affiliated with TradingView?</span>
+                <span class="faq-plus" aria-hidden="true"></span>
+              </summary>
+              <p class="faq-a" data-i18n="faq.a8">
+                No. ChartTidy is an independent, open-source project released under the MIT license. It is not
+                affiliated with, sponsored by or endorsed by TradingView, Inc. TradingView is a trademark of
+                TradingView, Inc.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── Closing ──────────────────────────────────── -->
+      <section class="closing" id="closing" aria-labelledby="closing-title">
+        <div class="rail pad">
+          <p class="eyebrow" data-reveal>CHARTTIDY <span class="sep">//</span> SHIELD ON</p>
+          <h2 id="closing-title" class="display closing-title" data-reveal="heading">
+            <span class="line"><span data-i18n="closing.h2a">Take back</span></span>
+            <span class="line"><span><span data-i18n="closing.h2b">the chart</span><span class="sq" aria-hidden="true"></span></span></span>
+          </h2>
+          <p class="lead" data-reveal style="--d: 120ms" data-i18n="closing.lead">
+            Free, open source, local-only. Your charts, minus the noise.
+          </p>
+          <div class="hero-cta" data-reveal style="--d: 220ms">
+            <a class="btn btn-primary" href="https://github.com/superv-tech/charttidy/archive/refs/heads/main.zip">
+              <span data-i18n="closing.cta1">Download ChartTidy</span>
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M8 2v11M3.5 8.5 8 13l4.5-4.5" /></svg>
+            </a>
+            <a class="btn btn-ghost" href="https://github.com/superv-tech/charttidy" target="_blank" rel="noopener">
+              <span data-i18n="closing.cta2">Open on GitHub</span>
+              <svg class="arr" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" /></svg>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ─── Footer ───────────────────────────────────── -->
+    <footer class="footer">
+      <div class="rail pad">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a class="brand" href="#top" aria-label="ChartTidy home">
+              <svg class="brand-tile" viewBox="0 0 128 128" aria-hidden="true">
+                <rect width="128" height="128" fill="#f7f9fb" />
+                <rect x="3" y="3" width="122" height="122" fill="none" stroke="#17181a" stroke-width="6" />
+                <g transform="translate(8 8) scale(4.6667)" fill="none" stroke="#17181a" stroke-linecap="square">
+                  <path d="M7 4v16M17 4v16" stroke-width="1.5" />
+                  <rect x="4.5" y="8" width="5" height="7" fill="#17181a" stroke="none" />
+                  <rect x="14.5" y="6" width="5" height="6" fill="#17181a" stroke="none" />
+                  <path d="M2.5 21.5 21.5 2.5" stroke-width="2.6" />
+                </g>
+              </svg>
+              <span class="brand-word">CHART<em>/</em>TIDY</span>
+            </a>
+            <p data-i18n="footer.tag">
+              A local-only TradingView workspace toolkit for Chromium browsers. Promo blocker, Watchlist cleanup and
+              real multi-chart layouts in one small popup.
+            </p>
+          </div>
+          <nav class="footer-col" aria-label="Sections">
+            <h4 data-i18n="footer.explore">Explore</h4>
+            <ul>
+              <li><a href="#clearing" data-i18n="nav.clearing">Clearing</a></li>
+              <li><a href="#layouts" data-i18n="nav.layouts">Layouts</a></li>
+              <li><a href="#popup" data-i18n="nav.popup">Popup</a></li>
+              <li><a href="#careful" data-i18n="footer.guard">Guardrails</a></li>
+              <li><a href="#privacy" data-i18n="nav.privacy">Privacy</a></li>
+              <li><a href="#install" data-i18n="nav.install">Install</a></li>
+            </ul>
+          </nav>
+          <div class="footer-col">
+            <h4 data-i18n="footer.project">Project</h4>
+            <ul>
+              <li><a href="https://github.com/superv-tech/charttidy" target="_blank" rel="noopener">GitHub ↗</a></li>
+              <li><a href="privacy.html" data-i18n="footer.privacy">Privacy policy</a></li>
+              <li><a href="https://github.com/superv-tech/charttidy/blob/main/CHANGELOG.md" target="_blank" rel="noopener" data-i18n="footer.changelog">Changelog</a></li>
+              <li><a href="https://github.com/superv-tech/charttidy/blob/main/LICENSE" target="_blank" rel="noopener" data-i18n="footer.license">MIT License</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-base">
+          <p data-i18n="footer.disclaimer">
+            Independent project. Not affiliated with, sponsored or endorsed by TradingView. TradingView is a trademark
+            of TradingView, Inc.
+          </p>
+          <p>© 2026 ChartTidy · MIT · v1.8.3</p>
+        </div>
+      </div>
+    </footer>
+
+    <script src="assets/i18n.js"></script>
+    <script src="assets/site.js"></script>
+  </body>
+</html>

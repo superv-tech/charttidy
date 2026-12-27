@@ -8,6 +8,9 @@ ads/trackers, auto-collapses the Watchlist sidebar on chart pages, and adds **re
 multi-chart TradingView layouts** (2 charts in Split View inside one window, or four
 windows in a 2×2 grid) with saved layouts.
 
+**Landing page:** [superv-tech.github.io/charttidy](https://superv-tech.github.io/charttidy/) —
+interactive layout demo, privacy notes and install steps (also available in Vietnamese).
+
 > This is the **TradingView web** build. The Desktop (macOS) version uses a separate script
 > and is not part of this repository.
 >

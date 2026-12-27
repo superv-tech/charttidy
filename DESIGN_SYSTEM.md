@@ -219,3 +219,36 @@ same 24-grid candlestick + slash mark in `#17181a`, zero radius, square caps. Fa
 - Font updates require keeping the OFL license next to the woff2 file.
 - Reference is inspiration only — translate principles (grid, type, motion, restraint),
   never copy metric.xyz assets, copy, or logo.
+
+## 15. Landing page (`docs/`)
+
+- Files: `docs/index.html`, `docs/assets/site.css`, `docs/assets/site.js`,
+  `docs/assets/i18n.js`, `docs/assets/fonts/` (copied Big Shoulders Display + OFL), and
+  `docs/.nojekyll`. GitHub Pages serves `main` / `/docs` at
+  `https://superv-tech.github.io/charttidy/`.
+- Shares the popup's tokens (charcoal field `#1d1d1f` / `#17181a`, hairline grid,
+  signal cyan `#84e0f7`, coral `#ff9385`, zero radius, display font Big Shoulders
+  Display). Display scale extends up to `clamp(44px, 6.6vw, 92px)` for section headings
+  and `clamp(64px, 10.4vw, 138px)` for the hero. Corner brackets = `.bracket`; framed
+  captures reuse the promo-tile bracket motif.
+- Motion: hero line masks + CSS-only entrance, Canvas 2D wireframe torus with orbit ring
+  and pointer parallax (pauses offscreen/hidden), ticker marquee, one heading reveal
+  (`.line > span` masks) + fade-up blocks via IntersectionObserver, a sticky 3-beat
+  Clearing stage (popups cleared → network panel → Watchlist collapse + count-up), an
+  interactive Solo / Split 2 / Split 4 deck with a working Swap button, popup tab
+  preview, dashed flow line in Privacy. No animation runs in CSS on a background/heading
+  loop besides the ticker; no WebGL, no remote libraries.
+- Fallbacks: without JS the page is complete and static (all reveals visible, demo in
+  its finished cleared state); with `prefers-reduced-motion` all animation/transition is
+  neutralised, the sticky stage becomes a plain stack, and the canvas renders one still
+  frame. Headless Chrome (`HeadlessChrome` UA) also receives the still version so
+  screenshots are deterministic.
+- i18n: English lives in `index.html`; Vietnamese lives in `assets/i18n.js`
+  (`window.CT_VI`). Keys are bound with `data-i18n` (textContent), `data-i18n-html`
+  (innerHTML for inline `<code>`/`<strong>`), and `data-i18n-attr="attr:key;…"`. The
+  VI/EN button stores the choice in `localStorage` (`ct-lang`); with no saved choice it
+  follows `navigator.language` (`vi*` → Vietnamese, else English). Keep `CT_VI` in sync
+  whenever English copy changes — a missing key falls back to English.
+- Keep the landing page static and honest: no analytics, no remote assets, and every
+  feature claim must stay backed by `README.md` / `CWS_SUBMISSION.md` / `manifest.json`.
+  The Clearing mock is explicitly labelled as an illustration with a simulated counter.

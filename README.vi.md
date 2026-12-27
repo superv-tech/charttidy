@@ -8,6 +8,9 @@ quảng cáo/tracker, tự đóng Watchlist khi vào chart, kèm chế độ **c
 chart TradingView thật** (2 chart dạng Split View trong cùng 1 cửa sổ Chrome, hoặc 4 cửa
 sổ 2×2) và lưu layout.
 
+**Trang chủ:** [superv-tech.github.io/charttidy](https://superv-tech.github.io/charttidy/) —
+demo bố cục tương tác, ghi chú quyền riêng tư và các bước cài đặt (có cả tiếng Việt).
+
 > Đây là bản dành cho **TradingView web**. Bản Desktop (macOS) dùng script riêng, không nằm trong repo này.
 >
 > ChartTidy là tiện ích độc lập, **không liên kết, không được TradingView tài trợ hay
