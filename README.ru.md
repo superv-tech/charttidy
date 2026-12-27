@@ -14,6 +14,22 @@ Watchlist на страницах графиков и добавляет **на�
 > ChartTidy — независимый проект, **не связанный с TradingView, не спонсируемый и не одобренный
 > TradingView**. TradingView — товарный знак TradingView, Inc.
 
+## Скриншоты
+
+Два настоящих графика TradingView рядом в одном окне Chrome (**Split 2 / Split View**):
+
+![ChartTidy Split 2 — два настоящих графика TradingView в одном окне Chrome](docs/screenshots/split-view.png)
+
+Попап расширения:
+
+<p align="center">
+  <img src="docs/screenshots/popup-chart-split.png" width="300" alt="Попап ChartTidy — вкладка Chart split: Solo, Split 2, Split 4 и Saved layouts" />
+  &nbsp;
+  <img src="docs/screenshots/popup-shield.png" width="300" alt="Попап ChartTidy — вкладка Shield: переключатели блокировки, статистика и Scan & close popups" />
+</p>
+
+<p align="center"><sub>Слева: Chart split — Solo / Split 2 / Split 4 и Saved layouts. Справа: Shield — переключатели блокировки, счётчики и Scan &amp; close popups.</sub></p>
+
 ## Возможности
 
 - **Автозакрытие промо-попапов**: распознаёт попапы купонов/распродаж/апгрейдов по структуре DOM

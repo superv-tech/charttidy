@@ -14,6 +14,22 @@ View dentro da mesma janela do Chrome, ou 4 janelas em grade 2×2) com layouts s
 > ChartTidy é um projeto independente e **não é afiliado, patrocinado nem endossado pelo
 > TradingView**. TradingView é marca registrada da TradingView, Inc.
 
+## Capturas de tela
+
+Dois gráficos reais do TradingView lado a lado em uma única janela do Chrome (**Split 2 / Split View**):
+
+![ChartTidy Split 2 — dois gráficos reais do TradingView em uma única janela do Chrome](docs/screenshots/split-view.png)
+
+Popup da extensão:
+
+<p align="center">
+  <img src="docs/screenshots/popup-chart-split.png" width="300" alt="Popup ChartTidy — aba Chart split: Solo, Split 2, Split 4 e Saved layouts" />
+  &nbsp;
+  <img src="docs/screenshots/popup-shield.png" width="300" alt="Popup ChartTidy — aba Shield: chaves de bloqueio, estatísticas e Scan & close popups" />
+</p>
+
+<p align="center"><sub>Esquerda: Chart split — Solo / Split 2 / Split 4 e Saved layouts. Direita: Shield — chaves de bloqueio, contadores e Scan &amp; close popups.</sub></p>
+
 ## Recursos
 
 - **Fecha popups promocionais automaticamente**: detecta popups de cupom/promoção/upgrade pela

@@ -13,6 +13,22 @@ TradingView حقيقية متعددة الرسوم البيانية** (رسما�
 > ChartTidy مشروع مستقل و**غير تابع لـ TradingView ولا مدعوم أو معتمد منها**.
 > TradingView علامة تجارية مملوكة لشركة TradingView, Inc.
 
+## لقطات الشاشة
+
+رسمان حقيقيان لـ TradingView جنبًا إلى جنب في نافذة Chrome واحدة (**Split 2 / Split View**):
+
+![ChartTidy Split 2 — رسمان حقيقيان لـ TradingView في نافذة Chrome واحدة](docs/screenshots/split-view.png)
+
+نافذة الإضافة:
+
+<p align="center">
+  <img src="docs/screenshots/popup-chart-split.png" width="300" alt="نافذة ChartTidy — تبويب Chart split: Solo وSplit 2 وSplit 4 وSaved layouts" />
+  &nbsp;
+  <img src="docs/screenshots/popup-shield.png" width="300" alt="نافذة ChartTidy — تبويب Shield: مفاتيح الحجب والإحصاءات وScan & close popups" />
+</p>
+
+<p align="center"><sub>يسارًا: Chart split — Solo / Split 2 / Split 4 وSaved layouts. يمينًا: Shield — مفاتيح الحجب والعدّادات وScan &amp; close popups.</sub></p>
+
 ## المزايا
 
 - **إغلاق النوافذ الترويجية تلقائيًا**: يتعرّف على نوافذ الكوبون/التخفيض/الترقية عبر بنية DOM

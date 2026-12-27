@@ -13,6 +13,22 @@ Chrome / Edge / Brave / Cốc Cốc के लिए Manifest V3 एक्सट
 > ChartTidy एक स्वतंत्र प्रोजेक्ट है और **TradingView से संबद्ध, प्रायोजित या समर्थित नहीं है**।
 > TradingView, TradingView, Inc. का ट्रेडमार्क है।
 
+## स्क्रीनशॉट
+
+एक ही Chrome विंडो में साथ-साथ 2 असली TradingView चार्ट (**Split 2 / Split View**):
+
+![ChartTidy Split 2 — एक ही Chrome विंडो में 2 असली TradingView चार्ट](docs/screenshots/split-view.png)
+
+एक्सटेंशन पॉपअप:
+
+<p align="center">
+  <img src="docs/screenshots/popup-chart-split.png" width="300" alt="ChartTidy पॉपअप — Chart split टैब: Solo, Split 2, Split 4 और Saved layouts" />
+  &nbsp;
+  <img src="docs/screenshots/popup-shield.png" width="300" alt="ChartTidy पॉपअप — Shield टैब: ब्लॉकिंग टॉगल, आँकड़े और Scan & close popups" />
+</p>
+
+<p align="center"><sub>बाएँ: Chart split — Solo / Split 2 / Split 4 और Saved layouts। दाएँ: Shield — ब्लॉकिंग टॉगल, काउंटर और Scan &amp; close popups।</sub></p>
+
 ## विशेषताएँ
 
 - **प्रोमो पॉपअप अपने आप बंद**: DOM संरचना (`modal-`/`dialog-`), भुगतान चेतावनी बैनर,

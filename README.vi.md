@@ -13,6 +13,22 @@ sổ 2×2) và lưu layout.
 > ChartTidy là tiện ích độc lập, **không liên kết, không được TradingView tài trợ hay
 > chứng thực**. TradingView là thương hiệu của TradingView, Inc.
 
+## Ảnh chụp màn hình
+
+Hai chart TradingView thật đặt cạnh nhau trong cùng 1 cửa sổ Chrome (**Split 2 / Split View**):
+
+![ChartTidy Split 2 — hai chart TradingView thật cạnh nhau trong 1 cửa sổ Chrome](docs/screenshots/split-view.png)
+
+Popup extension:
+
+<p align="center">
+  <img src="docs/screenshots/popup-chart-split.png" width="300" alt="Popup ChartTidy — tab Chart split: Solo, Split 2, Split 4 và Saved layouts" />
+  &nbsp;
+  <img src="docs/screenshots/popup-shield.png" width="300" alt="Popup ChartTidy — tab Shield: công tắc chặn, thống kê và Scan & close popups" />
+</p>
+
+<p align="center"><sub>Trái: tab Chart split — Solo / Split 2 / Split 4 và Saved layouts. Phải: tab Shield — công tắc chặn, bộ đếm và Scan &amp; close popups.</sub></p>
+
 ## Tính năng
 
 - **Tự đóng popup khuyến mãi**: nhận diện popup coupon/sale/upgrade qua cấu trúc DOM
@@ -202,7 +218,9 @@ charttidy/
 ├── rules/ads_rules.json
 ├── icons/icon{16,32,48,128}.png + icon.svg
 ├── tests/content-test.html
-├── docs/privacy.html          ← trang chính sách tĩnh cho GitHub Pages
+├── docs/
+│   ├── privacy.html           ← trang chính sách tĩnh cho GitHub Pages
+│   └── screenshots/           ← ảnh cho README (split-view.png, popup-chart-split.png, popup-shield.png)
 ├── PRIVACY.md                 ← English (dùng làm Privacy Policy URL cho CWS)
 ├── PRIVACY.vi.md              ← bản tiếng Việt
 ├── CWS_SUBMISSION.md          ← câu trả lời copy-paste cho Chrome Web Store Dashboard

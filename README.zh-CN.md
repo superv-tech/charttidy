@@ -12,6 +12,22 @@
 > ChartTidy 是独立项目，**与 TradingView 无关联，也未获得其赞助或认可**。
 > TradingView 是 TradingView, Inc. 的商标。
 
+## 截图
+
+同一 Chrome 窗口内并排显示 2 个真实 TradingView 图表（**Split 2 / Split View**）：
+
+![ChartTidy Split 2 — 同一 Chrome 窗口内的 2 个真实 TradingView 图表](docs/screenshots/split-view.png)
+
+扩展弹窗：
+
+<p align="center">
+  <img src="docs/screenshots/popup-chart-split.png" width="300" alt="ChartTidy 弹窗 — Chart split 标签页：Solo、Split 2、Split 4 与 Saved layouts" />
+  &nbsp;
+  <img src="docs/screenshots/popup-shield.png" width="300" alt="ChartTidy 弹窗 — Shield 标签页：拦截开关、统计与 Scan & close popups" />
+</p>
+
+<p align="center"><sub>左：Chart split — Solo / Split 2 / Split 4 与 Saved layouts。右：Shield — 拦截开关、计数与 Scan &amp; close popups。</sub></p>
+
 ## 功能
 
 - **自动关闭促销弹窗**：根据 DOM 结构（`modal-`/`dialog-`）、支付警告横幅、CSS Modules

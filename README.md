@@ -14,6 +14,22 @@ windows in a 2×2 grid) with saved layouts.
 > ChartTidy is an independent project and is **not affiliated with, sponsored by, or endorsed
 > by TradingView**. TradingView is a trademark of TradingView, Inc.
 
+## Screenshots
+
+Two real TradingView charts side by side in a single Chrome window (**Split 2 / Split View**):
+
+![ChartTidy Split 2 — two real TradingView charts in one Chrome window](docs/screenshots/split-view.png)
+
+The extension popup:
+
+<p align="center">
+  <img src="docs/screenshots/popup-chart-split.png" width="300" alt="ChartTidy popup — Chart split tab: Solo, Split 2, Split 4 and Saved layouts" />
+  &nbsp;
+  <img src="docs/screenshots/popup-shield.png" width="300" alt="ChartTidy popup — Shield tab: blocking engine toggles, stats and Scan & close popups" />
+</p>
+
+<p align="center"><sub>Left: Chart split — Solo / Split 2 / Split 4 and Saved layouts. Right: Shield — blocking toggles, counters and Scan &amp; close popups.</sub></p>
+
 ## Features
 
 - **Auto-close promo popups**: detects coupon/sale/upgrade popups by DOM structure
@@ -206,7 +222,9 @@ charttidy/
 ├── rules/ads_rules.json
 ├── icons/icon{16,32,48,128}.png + icon.svg
 ├── tests/content-test.html
-├── docs/privacy.html          ← static privacy page for GitHub Pages
+├── docs/
+│   ├── privacy.html           ← static privacy page for GitHub Pages
+│   └── screenshots/           ← README images (split-view.png, popup-chart-split.png, popup-shield.png)
 ├── PRIVACY.md                 ← English (Chrome Web Store privacy policy URL)
 ├── PRIVACY.vi.md              ← Vietnamese version
 ├── CWS_SUBMISSION.md          ← copy-paste answers for Chrome Web Store Dashboard
