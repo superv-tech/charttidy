@@ -1,0 +1,38 @@
+/* Banner đã bị extension ẩn (khuyến mãi nổi, cảnh báo thanh toán thất bại...) */
+html.tvab-active [data-tvab-hidden="1"] {
+  display: none !important;
+}
+
+/*
+ * ChartTidy — ẩn ngay popup khuyến mãi trước khi JS kịp xử lý.
+ * Chỉ áp dụng khi extension bật (content script thêm class .tvab-active trên <html>),
+ * nên tắt extension là mọi thứ trở lại bình thường.
+ *
+ * Dùng :has() để chỉ ẩn modal CÓ chứa dấu hiệu khuyến mãi (coupon/countdown/link coupon_popup),
+ * không ẩn modal cài đặt / xác nhận / đăng nhập của TradingView.
+ */
+@supports selector(:has(*)) {
+  html.tvab-active [class*="modal-"]:has([class*="coupon-"]),
+  html.tvab-active [class*="modal-"]:has([class*="countdownWrapper-"]),
+  html.tvab-active [class*="modal-"]:has(a[href*="coupon_popup"]),
+  html.tvab-active [class*="modal-"]:has(a[href*="coupon_offer=true"]),
+  html.tvab-active [class*="dialog-"]:has([class*="coupon-"]),
+  html.tvab-active [class*="dialog-"]:has([class*="countdownWrapper-"]),
+  html.tvab-active [class*="dialog-"]:has(a[href*="coupon_popup"]),
+  html.tvab-active [class*="dialog-"]:has(a[href*="coupon_offer=true"]),
+  html.tvab-active [role="dialog"]:has([class*="coupon-"]),
+  html.tvab-active [role="dialog"]:has([class*="countdownWrapper-"]),
+  html.tvab-active [role="dialog"]:has(a[href*="coupon_popup"]),
+  html.tvab-active [aria-modal="true"]:has([class*="coupon-"]),
+  html.tvab-active [aria-modal="true"]:has([class*="countdownWrapper-"]),
+  html.tvab-active [aria-modal="true"]:has(a[href*="coupon_popup"]),
+  /* Promo dialog "Ad blocker detected" (paywall ad-free) */
+  html.tvab-active [class*="container-"]:has(> [class*="main-"] > [class*="galleryWrapper-"]):has([data-qa-id*="promo-dialog"]),
+  html.tvab-active [class*="galleryWrapper-"]:has([data-qa-id*="promo-dialog"]),
+  html.tvab-active [class*="modal-"]:has([data-qa-id*="promo-dialog"]),
+  html.tvab-active [class*="dialog-"]:has([data-qa-id*="promo-dialog"]),
+  html.tvab-active [role="dialog"]:has([data-qa-id*="promo-dialog"]),
+  html.tvab-active [aria-modal="true"]:has([data-qa-id*="promo-dialog"]) {
+    display: none !important;
+  }
+}

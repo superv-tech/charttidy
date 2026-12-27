@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>ChartTidy content test</title>
+    <link rel="stylesheet" href="../content/content.css" />
+    <style>
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        padding: 24px;
+        background: #131722;
+        color: #d1d4dc;
+      }
+      h1 {
+        font-size: 16px;
+      }
+      .pass {
+        color: #26a69a;
+      }
+      .fail {
+        color: #ef5350;
+      }
+      li {
+        margin: 4px 0;
+        font-size: 13px;
+      }
+      small {
+        color: #787b86;
+      }
+    </style>
+  </head>
+  <body>
+    <p id="status">Đang chạy test... (đợi ~13 giây)</p>
+    <button id="upgradeBtn" type="button">Upgrade now</button>
+
+    <script>
+      // ─── Mock chrome API (để content script chạy ngoài môi trường extension) ──
+      window.__messages = [];
+      window.__storageListeners = [];
+      window.__testSettings = { enabled: true, blockPopups: true, blockNetwork: true };
+
+      window.chrome = window.chrome || {};
+      window.chrome.storage = {
+        local: {
+          get: () => Promise.resolve({ tvab_settings: window.__testSettings }),
+          set: () => Promise.resolve(),
+        },
+        session: {
+          get: () => Promise.resolve({}),
+          set: () => Promise.resolve(),
+        },
+        onChanged: {
+          addListener: (fn) => window.__storageListeners.push(fn),
+        },
+      };
+      window.__onMessage = null;
+      window.chrome.runtime = {
+        sendMessage: (msg) => {
+          window.__messages.push(msg);
+          return Promise.resolve({ ok: true });
+        },
+        onMessage: {
+          addListener: (fn) => {
+            window.__onMessage = fn;
+          },
+        },
+      };
+    </script>
+
+    <script src="../content/content.js"></script>
+
+    <script>
+      const results = [];
+      function check(name, cond, extra) {
+        results.push({ name, pass: !!cond, extra: extra || '' });
+      }
+
+      // Markup popup coupon thật của TradingView (đã rút gọn phần SVG)
+      const COUPON_MARKUP = `
+        <div class="modal-RnsOUUv3"><div class="modal-s5nsR9oq radius-s5nsR9oq dialog-RnsOUUv3 dialog-GHUH6_1X rounded-GHUH6_1X" tabindex="-1" style="z-index: 150; max-width: 100%;"><div class="modalBody-s5nsR9oq"><div class="closeButtonWrapper-s5nsR9oq"><button class="navButton-hbSJVxkQ medium-hbSJVxkQ quietPrimary-hbSJVxkQ lightGray-hbSJVxkQ closeButton-s5nsR9oq" type="button"><span class="background-hbSJVxkQ"></span><span aria-hidden="true" role="img" class="icon-hbSJVxkQ scalableIcon-cj1bASf7"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><path stroke="currentColor" stroke-width="1.2" d="m1.5 1.5 21 21m0-21-21 21"></path></svg></span><span class="visuallyHidden-hbSJVxkQ">Close</span></button></div><div class="modalContentWrapper-s5nsR9oq"><div class="modalContent-s5nsR9oq"><p class="title-s5nsR9oq">Don’t miss this<span class="gradient-s5nsR9oq">Christmas sale</span></p><p class="subtitle-s5nsR9oq">Up to 70% off</p><div class="countdownWrapper-s5nsR9oq"><p class="countdownTitle-s5nsR9oq">Offer ends in</p><time class="countdown-x57BnTDn coupon-x57BnTDn size-s-x57BnTDn countdown-s5nsR9oq" aria-label="06 days 15 hours 07 mins " datetime="06days 15hours 07minutes 17seconds" role="text"><div class="card-x57BnTDn" aria-hidden="true"><span class="number-x57BnTDn"><span class="price-cU_2injU" aria-label="06"><div class="container-aFHhK6Zk" aria-hidden="true"><div class="wrap-aFHhK6Zk animated-aFHhK6Zk" style="transform: translateY(0em);"><span class="digit-aFHhK6Zk">0</span></div></div><div class="container-aFHhK6Zk" aria-hidden="true"><div class="wrap-aFHhK6Zk animated-aFHhK6Zk" style="transform: translateY(0em);"><span class="digit-aFHhK6Zk">6</span></div></div></span></span><span class="label-x57BnTDn">days</span></div></time></div><div class="buttonWrapper-s5nsR9oq"><a href="/pricing/?source=coupon_popup&amp;feature=coupon_popup&amp;coupon_offer=true" data-theme="light" class="roundButton-LEXhwY2Z roundButtonColor-bRjlnCjX gray-bRjlnCjX primary-bRjlnCjX link-cPE_ehv8"><span class="content-LEXhwY2Z">Explore offers</span></a></div></div></div></div></div></div>
+      `;
+
+      function addCouponPopup(id) {
+        const wrap = document.createElement('div');
+        wrap.id = id;
+        wrap.innerHTML = COUPON_MARKUP;
+        document.body.appendChild(wrap);
+        const backdrop = document.createElement('div');
+        backdrop.id = id + '-backdrop';
+        backdrop.setAttribute('style', 'position: fixed; z-index: 150; left: 0px; top: 0px;');
+        document.body.appendChild(backdrop);
+        document.body.style.overflow = 'hidden';
+      }
+
+      function finish() {
+        const allPass = results.every((r) => r.pass);
+        document.title = allPass ? 'ChartTidy TEST: ALL PASS' : 'ChartTidy TEST: FAILED';
+        const status = document.getElementById('status');
+        status.textContent = allPass ? 'ALL PASS' : 'SOME FAILED';
+        status.className = allPass ? 'pass' : 'fail';
+        const ul = document.createElement('ul');
+        results.forEach((r) => {
+          const li = document.createElement('li');
+          li.className = r.pass ? 'pass' : 'fail';
+          li.textContent = `${r.pass ? 'PASS' : 'FAIL'} — ${r.name}${r.extra ? ' ' + r.extra : ''}`;
+          ul.appendChild(li);
+        });
+        document.body.appendChild(ul);
+        window.__testResults = results;
+      }
+
+      // Test 1: coupon popup bị đóng + backdrop bị dọn + scroll restore
+      setTimeout(() => addCouponPopup('popup1'), 120);
+
+      setTimeout(() => {
+        check('t1_modal_removed', !document.querySelector('.modal-RnsOUUv3'));
+        check('t1_backdrop_removed', !document.getElementById('popup1-backdrop'));
+        check('t1_body_overflow_restored', document.body.style.overflow !== 'hidden', document.body.style.overflow);
+        check(
+          't1_message_sent',
+          window.__messages.some((m) => m.type === 'TVAB_PROMO_CLOSED' && m.kind === 'coupon'),
+          JSON.stringify(window.__messages)
+        );
+
+        // Test 2: modal không phải promo → giữ nguyên
+        const legit = document.createElement('div');
+        legit.id = 'legitModal';
+        legit.innerHTML =
+          '<div class="modal-Legit1"><div class="modal-Inner1" style="z-index: 200"><p>Delete this alert?</p><button>Cancel</button><button>Delete</button></div></div>';
+        document.body.appendChild(legit);
+      }, 1600);
+
+      setTimeout(() => {
+        check('t2_legit_modal_kept', !!document.getElementById('legitModal'));
+        document.getElementById('legitModal')?.remove();
+
+        // Test 3: modal có form nhập liệu (dù có class coupon-) → giữ nguyên
+        const formModal = document.createElement('div');
+        formModal.id = 'formModal';
+        formModal.innerHTML =
+          '<div class="modal-Form1"><div class="coupon-input-wrap"><input type="text" placeholder="Coupon code" /></div><button>Apply coupon</button></div>';
+        document.body.appendChild(formModal);
+      }, 2600);
+
+      setTimeout(() => {
+        check('t3_form_modal_kept', !!document.getElementById('formModal'));
+        document.getElementById('formModal')?.remove();
+
+        // Test 4: người dùng chủ động click Upgrade → popup ngay sau đó được phép
+        const btn = document.getElementById('upgradeBtn');
+        btn.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
+        addCouponPopup('popup4');
+      }, 3500);
+
+      setTimeout(() => {
+        check('t4_intent_modal_kept', !!document.getElementById('popup4'));
+        document.getElementById('popup4')?.remove();
+        document.getElementById('popup4-backdrop')?.remove();
+
+        // Test 5: banner nổi khuyến mãi → bị ẩn
+        const banner = document.createElement('div');
+        banner.id = 'promoBanner';
+        banner.className = 'promoBanner-x1';
+        banner.setAttribute('style', 'position: fixed; bottom: 0; left: 0; z-index: 999;');
+        banner.innerHTML = '<span>Christmas sale — up to 70% off</span> <a href="/pricing/">Explore offers</a>';
+        document.body.appendChild(banner);
+      }, 4700);
+
+      setTimeout(() => {
+        const banner = document.getElementById('promoBanner');
+        const cs = banner ? getComputedStyle(banner).display : 'missing';
+        check('t5_banner_hidden', !!banner && cs === 'none', cs);
+        check(
+          't5_banner_message',
+          window.__messages.some((m) => m.type === 'TVAB_PROMO_CLOSED' && m.kind === 'banner')
+        );
+
+        // Test 7: banner cảnh báo thanh toán thất bại / subscription suspended → bị chặn
+        const payWrap = document.createElement('div');
+        payWrap.id = 'paymentBannerWrap';
+        payWrap.innerHTML = `<div><div data-theme="dark" class="wrapper-tcVcCQ7e shown-tcVcCQ7e"><div class="collapse-tcVcCQ7e"><div class="banner-tcVcCQ7e cancelled-tcVcCQ7e"><p class="text-tcVcCQ7e">Payment didn't go through, so your access to Essential subscription was suspended.</p><button tabindex="0" class="action-tcVcCQ7e button-mLEhCrVw xsmall-mLEhCrVw black-mLEhCrVw primary-mLEhCrVw apply-overflow-tooltip apply-overflow-tooltip--check-children-recursively apply-overflow-tooltip--allow-text apply-common-tooltip" data-overflow-tooltip-text="Reactivate"><span class="content-mLEhCrVw">Reactivate</span></button><button class="navButton-hbSJVxkQ xsmall-hbSJVxkQ quietPrimary-hbSJVxkQ lightGray-hbSJVxkQ close-tcVcCQ7e" type="button"><span class="background-hbSJVxkQ"></span><span aria-hidden="true" role="img" class="icon-hbSJVxkQ scalableIcon-cj1bASf7"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 14"><path stroke="currentColor" stroke-width="1.2" d="m1.5 1.5 11 11m0-11-11 11" vector-effect="non-scaling-stroke"></path></svg></span><span class="visuallyHidden-hbSJVxkQ">Close</span></button></div></div></div></div>`;
+        document.body.appendChild(payWrap);
+      }, 5700);
+
+      setTimeout(() => {
+        const pWrapper = document.querySelector('.wrapper-tcVcCQ7e');
+        const pHidden =
+          !!pWrapper &&
+          pWrapper.getAttribute('data-tvab-hidden') === '1' &&
+          getComputedStyle(pWrapper).display === 'none';
+        check('t7_payment_banner_hidden', pHidden, pWrapper ? getComputedStyle(pWrapper).display : 'missing');
+        check(
+          't7_payment_banner_message',
+          window.__messages.filter((m) => m.type === 'TVAB_PROMO_CLOSED' && m.kind === 'banner').length >= 2
+        );
+
+        // Test 8: promo dialog "Ad blocker detected" (paywall ad-free) → bị đóng,
+        // kể cả khi người dùng vừa click Upgrade trước đó
+        const upgradeBtn2 = document.getElementById('upgradeBtn');
+        upgradeBtn2.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
+
+        const adblockWrap = document.createElement('div');
+        adblockWrap.id = 'adblockDialogWrap';
+        adblockWrap.innerHTML = `
+          <div class="container-kaOXObG4">
+            <div class="main-kaOXObG4">
+              <div class="galleryWrapper-kaOXObG4">
+                <div class="wrapper-VsVW7Z8m animations-VsVW7Z8m" style="--var-promo-dialog-slides-count: 9; --var-promo-dialog-active-slide: 0;">
+                  <div class="carousel-VsVW7Z8m"><div class="slides-VsVW7Z8m"><div style="grid-area: slide_0;"><div class="wrapper-ep8QhQux"><video class="video-ep8QhQux" loop="" playsinline="" preload="metadata"><source type="video/mp4;codecs=avc1" src="https://static.tradingview.com/static/bundles/ad-free.avc1.83dc5cee510f0079e015.mp4"></video></div></div></div></div>
+                  <div class="action-VsVW7Z8m close-VsVW7Z8m"><button class="overlayBtn-DQ4k9hNT xsmall-DQ4k9hNT" aria-label="Close" data-theme="dark" data-qa-id="promo-dialog-close-button"><span role="img" class="icon-DQ4k9hNT xsmall-DQ4k9hNT" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18" width="18" height="18"><path fill="currentColor" d="M5.53 4.47 4.47 5.53 7.94 9l-3.47 3.47 1.06 1.06L9 10.06l3.47 3.47 1.06-1.06L10.06 9l3.47-3.47-1.06-1.06L9 7.94z"></path></svg></span></button></div>
+                  <div class="action-VsVW7Z8m pause-VsVW7Z8m"><button class="overlayBtn-DQ4k9hNT xsmall-DQ4k9hNT" aria-label="Pause" data-theme="dark"><span role="img" class="icon-DQ4k9hNT xsmall-DQ4k9hNT" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18" width="18" height="18"><path fill="currentColor" d="M6.5 3H5v12h1.5zM13 3h-1.5v12H13z"></path></svg></span></button></div>
+                  <div class="controlWrapper-VsVW7Z8m"><div data-theme="light" class="control-VsVW7Z8m"><button type="button" aria-label="Previous" class="controlButton-VsVW7Z8m left-VsVW7Z8m"><span role="img" class="controlIcon-VsVW7Z8m" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18" width="18" height="18"><path fill="currentColor" d="M10.17 3.92 5.71 9l4.46 5.08 1.13-1L7.71 9l3.59-4.09-1.13-.99Z"></path></svg></span></button><div class="bullets-VsVW7Z8m"><div class="bullet-VsVW7Z8m"></div><div class="point-VsVW7Z8m"></div></div><button type="button" aria-label="Next" class="controlButton-VsVW7Z8m right-VsVW7Z8m"><span role="img" class="controlIcon-VsVW7Z8m" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18" width="18" height="18"><path fill="currentColor" d="M7.83 3.92 12.28 9l-4.45 5.08-1.13-1L10.29 9l-3.6-4.09 1.14-.99Z"></path></svg></span></button></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="wrapper-zUa1SWkZ">
+              <div class="content-zUa1SWkZ">
+                <div class="content-kaOXObG4">
+                  <div class="wrapper-NjpheoLO">
+                    <div><p class="title-AYiI6HdN">Ad blocker detected</p><div class="gap-AYiI6HdN small-AYiI6HdN"></div><div class="description-AYiI6HdN">You're currently using our free, ad-supported TradingView plan. To keep using TradingView, you'll need to allow ads on our website. Alternatively, you can upgrade to one of our ad-free plans.</div></div>
+                  </div>
+                </div>
+                <div class="entry-zUa1SWkZ"></div>
+              </div>
+            </div>
+            <div class="wrapper-BRbkKrsn">
+              <div class="footer-s7wPv6jS">
+                <div class="wrapper-lrVWgplq" style="--var-promo-dialog-limit-cards-count: 2;">
+                  <div data-qa-id="limit-card-free" data-limit-card-variant="current" class="card-VAxzJ7Ha current-VAxzJ7Ha"><div class="content-VAxzJ7Ha"><span class="label-VAxzJ7Ha">Current plan</span><span class="name-VAxzJ7Ha">Basic</span></div></div>
+                  <div data-qa-id="limit-card-pro" data-limit-card-variant="recommended" class="card-VAxzJ7Ha recommended-VAxzJ7Ha"><div class="content-VAxzJ7Ha"><span class="label-VAxzJ7Ha">Recommended</span><span class="name-VAxzJ7Ha">Essential<span class="badge-VAxzJ7Ha badge-x4UVZabM small-x4UVZabM hasChildren-x4UVZabM"><span class="content-x4UVZabM">−30%</span></span></span></div></div>
+                </div>
+                <div class="wrapper-kfGVJArA desktopActions-s7wPv6jS"><button data-qa-id="upgrade_paywall_button" data-offer-kind="upgrade" tabindex="0" class="action-WRAuXSOo button-mLEhCrVw medium-mLEhCrVw black-mLEhCrVw primary-mLEhCrVw"><span class="content-mLEhCrVw">Upgrade to go ad-free</span></button></div>
+              </div>
+              <div class="border-BRbkKrsn"></div>
+            </div>
+          </div>`;
+        document.body.appendChild(adblockWrap);
+      }, 6700);
+
+      setTimeout(() => {
+        check('t8_adblock_dialog_removed', !document.querySelector('.container-kaOXObG4'));
+        check(
+          't8_adblock_dialog_message',
+          window.__messages.some((m) => m.type === 'TVAB_PROMO_CLOSED' && m.kind === 'promo')
+        );
+
+        // Test 6: tắt extension qua storage change → không đóng popup mới, CSS class bị gỡ, banner được khôi phục
+        window.__storageListeners.forEach((fn) =>
+          fn({ tvab_settings: { newValue: { enabled: false, blockPopups: true, blockNetwork: true } } }, 'local')
+        );
+        addCouponPopup('popup6');
+      }, 7700);
+
+      setTimeout(() => {
+        check('t6_popup_kept_when_disabled', !!document.getElementById('popup6'));
+        check(
+          't6_active_class_removed',
+          !document.documentElement.classList.contains('tvab-active'),
+          document.documentElement.className
+        );
+        const pWrapper = document.querySelector('.wrapper-tcVcCQ7e');
+        check('t6_banner_restored_on_disable', !!pWrapper && !pWrapper.hasAttribute('data-tvab-hidden'));
+      }, 8800);
+
+      // ── Watchlist tests ──
+      const WL_SETTINGS_ON = {
+        enabled: true,
+        blockPopups: true,
+        blockNetwork: true,
+        closeWatchlist: true,
+      };
+      const setStorageSettings = (value) => {
+        window.__storageListeners.forEach((fn) =>
+          fn({ tvab_settings: { newValue: value } }, 'local')
+        );
+      };
+
+      // Test 9: ngoài trang /chart → watcher không được đụng tới watchlist
+      setTimeout(() => {
+        setStorageSettings(WL_SETTINGS_ON);
+
+        const toolbar = document.createElement('div');
+        toolbar.setAttribute('data-name', 'right-toolbar');
+        toolbar.innerHTML =
+          '<button id="wlAlertsBtn" data-name="base" aria-label="Alerts">Alerts</button>' +
+          '<button id="wlWatchlistBtn" data-name="base" aria-label="Watchlist">Watchlist</button>';
+        const wrap = document.createElement('div');
+        wrap.className = 'widgetbar-wrap';
+        wrap.innerHTML =
+          '<div class="widgetbar-widget-watchlist" id="wlWidget" style="width: 120px; height: 200px; display: block;"></div>';
+        document.body.append(toolbar, wrap);
+
+        window.__wlClicks = { alerts: 0, watchlist: 0 };
+        document.getElementById('wlAlertsBtn').addEventListener('click', () => {
+          window.__wlClicks.alerts++;
+        });
+        document.getElementById('wlWatchlistBtn').addEventListener('click', () => {
+          window.__wlClicks.watchlist++;
+          const widget = document.getElementById('wlWidget');
+          if (widget) widget.style.display = 'none';
+        });
+      }, 8900);
+
+      setTimeout(() => {
+        check(
+          't9_watchlist_untouched_off_chart',
+          window.__wlClicks && window.__wlClicks.alerts === 0 && window.__wlClicks.watchlist === 0,
+          JSON.stringify(window.__wlClicks)
+        );
+
+        // Test 10: giả lập trang /chart + refresh settings → đóng watchlist đúng nút (không phải Alerts)
+        window.__TVAB_TEST_CHART_PAGE__ = true;
+        setStorageSettings(WL_SETTINGS_ON);
+      }, 9600);
+
+      setTimeout(() => {
+        const clicks = window.__wlClicks || { alerts: 0, watchlist: 0 };
+        const widget = document.getElementById('wlWidget');
+        check(
+          't10_watchlist_closed_by_labeled_button',
+          clicks.watchlist === 1 && clicks.alerts === 0,
+          JSON.stringify(clicks)
+        );
+        check(
+          't10_watchlist_hidden',
+          !!widget && getComputedStyle(widget).display === 'none',
+          widget ? getComputedStyle(widget).display : 'missing'
+        );
+
+        // Test 11: người dùng tự mở lại watchlist → extension không đóng lần nữa
+        if (widget) widget.style.display = 'block';
+      }, 10400);
+
+      setTimeout(() => {
+        const clicks = window.__wlClicks || { alerts: 0, watchlist: 0 };
+        check('t11_watchlist_reopen_kept', clicks.watchlist === 1, JSON.stringify(clicks));
+
+        // Test 12: master on nhưng tắt riêng Promo popups → scan báo popups-off (không phải disabled)
+        setStorageSettings({
+          enabled: true,
+          blockPopups: false,
+          blockNetwork: true,
+          closeWatchlist: true,
+        });
+        window.__scanRes = null;
+        if (window.__onMessage) {
+          window.__onMessage({ type: 'TVAB_SCAN_NOW' }, {}, (res) => {
+            window.__scanRes = res;
+          });
+        }
+      }, 11600);
+
+      setTimeout(() => {
+        check(
+          't12_scan_reason_popups_off',
+          !!window.__scanRes && window.__scanRes.ok === false && window.__scanRes.reason === 'popups-off',
+          JSON.stringify(window.__scanRes)
+        );
+        check(
+          't12_active_class_removed_when_popups_off',
+          !document.documentElement.classList.contains('tvab-active'),
+          document.documentElement.className
+        );
+        finish();
+      }, 12100);
+    </script>
+  </body>
+</html>

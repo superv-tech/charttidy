@@ -1,0 +1,148 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": { "type": "block" },
+    "condition": {
+      "requestDomains": [
+        "ads.tradingview.com",
+        "promo.tradingview.com",
+        "banner.tradingview.com",
+        "popup.tradingview.com",
+        "upsell.tradingview.com"
+      ],
+      "initiatorDomains": ["tradingview.com"],
+      "resourceTypes": [
+        "main_frame",
+        "sub_frame",
+        "stylesheet",
+        "script",
+        "image",
+        "font",
+        "object",
+        "xmlhttprequest",
+        "ping",
+        "csp_report",
+        "media",
+        "websocket",
+        "other"
+      ]
+    }
+  },
+  {
+    "id": 2,
+    "priority": 1,
+    "action": { "type": "block" },
+    "condition": {
+      "requestDomains": [
+        "doubleclick.net",
+        "googlesyndication.com",
+        "googleadservices.com",
+        "googletagservices.com",
+        "googletagmanager.com",
+        "google-analytics.com",
+        "amazon-adsystem.com",
+        "adnxs.com",
+        "advertising.com",
+        "adform.net",
+        "criteo.com",
+        "criteo.net",
+        "taboola.com",
+        "outbrain.com",
+        "pubmatic.com",
+        "rubiconproject.com",
+        "casalemedia.com",
+        "moatads.com",
+        "scorecardresearch.com",
+        "quantserve.com",
+        "adsafeprotected.com"
+      ],
+      "initiatorDomains": ["tradingview.com"],
+      "resourceTypes": [
+        "main_frame",
+        "sub_frame",
+        "stylesheet",
+        "script",
+        "image",
+        "font",
+        "object",
+        "xmlhttprequest",
+        "ping",
+        "csp_report",
+        "media",
+        "websocket",
+        "other"
+      ]
+    }
+  },
+  {
+    "id": 3,
+    "priority": 1,
+    "action": { "type": "block" },
+    "condition": {
+      "requestDomains": [
+        "ads-twitter.com",
+        "analytics.twitter.com",
+        "ads.linkedin.com",
+        "px.ads.linkedin.com",
+        "hotjar.com",
+        "hotjar.io",
+        "clarity.ms",
+        "amplitude.com",
+        "bat.bing.com"
+      ],
+      "initiatorDomains": ["tradingview.com"],
+      "resourceTypes": [
+        "main_frame",
+        "sub_frame",
+        "stylesheet",
+        "script",
+        "image",
+        "font",
+        "object",
+        "xmlhttprequest",
+        "ping",
+        "csp_report",
+        "media",
+        "websocket",
+        "other"
+      ]
+    }
+  },
+  {
+    "id": 4,
+    "priority": 1,
+    "action": { "type": "block" },
+    "condition": {
+      "requestDomains": ["facebook.com"],
+      "urlFilter": "facebook.com/tr",
+      "initiatorDomains": ["tradingview.com"],
+      "resourceTypes": [
+        "sub_frame",
+        "script",
+        "image",
+        "xmlhttprequest",
+        "ping",
+        "other"
+      ]
+    }
+  },
+  {
+    "id": 5,
+    "priority": 1,
+    "action": { "type": "block" },
+    "condition": {
+      "requestDomains": ["connect.facebook.net"],
+      "urlFilter": "fbevents.js",
+      "initiatorDomains": ["tradingview.com"],
+      "resourceTypes": [
+        "sub_frame",
+        "script",
+        "image",
+        "xmlhttprequest",
+        "ping",
+        "other"
+      ]
+    }
+  }
+]
