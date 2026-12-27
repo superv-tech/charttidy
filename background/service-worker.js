@@ -1945,9 +1945,10 @@ async function captureCurrentCells(context) {
       .filter((tab) => tab && isTvChartUrl(tab.url))
       .sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
     if (tvTabs.length >= 2) sourceTabs = tvTabs.slice(0, 4);
+    else if (tvTabs.length === 1) sourceTabs = tvTabs;
   }
 
-  if (sourceTabs.length < 2) return [];
+  if (!sourceTabs.length) return [];
 
   const cells = [];
   const boundsCache = new Map();
@@ -1970,7 +1971,7 @@ async function captureCurrentCells(context) {
     }
     cells.push(cell);
   }
-  return cells.length === 2 || cells.length === 4 ? cells : [];
+  return cells.length === 1 || cells.length === 2 || cells.length === 4 ? cells : [];
 }
 
 // ─── Saved layouts: focus nếu đang mở, chưa mở thì mở thêm (không đóng layout cũ) ──
@@ -2015,6 +2016,31 @@ async function resolveRegistryEntry(entry) {
   if (!entry || !Array.isArray(entry.cells)) return null;
   const count = entry.cells.length;
   const signature = entry.signature || cellsSignature(entry.cells);
+
+  if (entry.mode === 'single' && count === 1) {
+    const tabIds = Array.isArray(entry.tabIds)
+      ? entry.tabIds
+      : typeof entry.tabId === 'number'
+        ? [entry.tabId]
+        : [];
+    const tabId = tabIds[0];
+    if (typeof tabId !== 'number') return null;
+    try {
+      const tab = await chrome.tabs.get(tabId);
+      if (!tab || typeof tab.id !== 'number' || !isTvChartUrl(tab.url)) return null;
+      return {
+        mode: 'single',
+        windowId: tab.windowId,
+        tabIds: [tab.id],
+        cells: entry.cells,
+        signature,
+        layoutId: entry.layoutId || null,
+        layoutName: entry.layoutName || '',
+      };
+    } catch {
+      return null;
+    }
+  }
 
   if (entry.mode === 'split-view' && count === 2) {
     const tabIds = Array.isArray(entry.tabIds) ? entry.tabIds : [];
@@ -2502,20 +2528,23 @@ async function applySavedLayout(context, bounds, cells, meta) {
 
   if (targetGroup) {
     // Layout này đang mở ở tab/cửa sổ khác → chỉ chuyển tới đó, không mở thêm
+    const single = targetGroup.mode === 'single';
     return {
       count,
       mode: targetGroup.mode,
       alreadyOpen: true,
-      focusWindowId:
-        targetGroup.mode === 'split-view'
+      focusWindowId: single
+        ? targetGroup.windowId
+        : targetGroup.mode === 'split-view'
           ? targetGroup.windowId
           : targetGroup.windowIds && targetGroup.windowIds[0],
       focusTabId:
-        targetGroup.mode === 'split-view' && targetGroup.tabIds
+        (targetGroup.mode === 'split-view' || single) && targetGroup.tabIds
           ? targetGroup.tabIds[0]
           : null,
-      windowIds:
-        targetGroup.mode === 'split-view'
+      windowIds: single
+        ? [targetGroup.windowId]
+        : targetGroup.mode === 'split-view'
           ? [targetGroup.windowId]
           : targetGroup.windowIds || [],
     };
@@ -2537,6 +2566,34 @@ async function applySavedLayout(context, bounds, cells, meta) {
     } else {
       openCells.push(cell);
     }
+  }
+
+  if (count === 1) {
+    const win = await findSplitTargetWindow(context);
+    if (!win) throw new Error('No Chrome window found');
+    const tab = await chrome.tabs.create({
+      url: buildChartUrl(openCells[0]),
+      windowId: win.id,
+      active: true,
+    });
+    await addLayoutRegistryEntry({
+      layoutId,
+      layoutName,
+      mode: 'single',
+      cells,
+      signature: targetSig,
+      windowId: win.id,
+      tabIds: [tab.id],
+      windowIds: [],
+    });
+    return {
+      count: 1,
+      mode: 'single',
+      alreadyOpen: false,
+      focusWindowId: win.id,
+      focusTabId: tab.id,
+      windowIds: [win.id],
+    };
   }
 
   if (count === 2 && supportsSplitViewApi()) {
@@ -3204,7 +3261,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       try {
         const cells = normalizeCells(msg.cells);
         const count = cells.length;
-        if (!SPLIT_ALLOWED_COUNTS.includes(count)) {
+        if (count !== 1 && !SPLIT_ALLOWED_COUNTS.includes(count)) {
           sendResponse({ ok: false, reason: 'invalid-layout', count: 0 });
           return;
         }

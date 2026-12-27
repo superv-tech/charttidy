@@ -119,7 +119,8 @@ function layoutNameFromCells(cells) {
 function layoutMeta(layout) {
   const cells = Array.isArray(layout.cells) ? layout.cells : [];
   const intervals = cells.map((cell) => formatInterval(cell.interval)).join(', ');
-  return `${cells.length} charts · ${intervals}`;
+  const noun = cells.length === 1 ? 'chart' : 'charts';
+  return `${cells.length} ${noun} · ${intervals}`;
 }
 
 function cellsKey(cells) {
@@ -202,7 +203,7 @@ function sanitizeSavedLayouts(raw) {
         return normalized;
       })
       .slice(0, 4);
-    if (cells.length !== 2 && cells.length !== 4) continue;
+    if (cells.length !== 1 && cells.length !== 2 && cells.length !== 4) continue;
     const name =
       typeof item.name === 'string' && item.name.trim()
         ? item.name.trim()
@@ -453,8 +454,8 @@ async function onSaveCurrentLayout() {
     const context = await getActiveTabContext();
     const res = await chrome.runtime.sendMessage({ type: 'TVAB_CAPTURE_LAYOUT', ...context });
     const rawCells = res && res.ok && Array.isArray(res.cells) ? res.cells : [];
-    if (rawCells.length !== 2 && rawCells.length !== 4) {
-      showToast('Open a 2- or 4-chart layout first.', true);
+    if (rawCells.length !== 1 && rawCells.length !== 2 && rawCells.length !== 4) {
+      showToast('Open a 1-, 2- or 4-chart layout first.', true);
       return;
     }
 
@@ -528,6 +529,8 @@ async function onApplyLayout(layout) {
     }
     if (res.alreadyOpen) {
       showToast(`Switched to ${layout.name}.`);
+    } else if (res.mode === 'single') {
+      showToast('Opened 1 chart.');
     } else if (res.mode === 'split-view') {
       showToast('2 charts opened side by side.');
     } else {

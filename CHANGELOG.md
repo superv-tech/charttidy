@@ -4,6 +4,17 @@ All notable changes to **ChartTidy** (formerly TradingView AdBlocker) are docume
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 this project uses [Semantic Versioning](https://semver.org/).
 
+## [1.8.1] — 2026-12-27
+
+### Added
+
+- **Save current** now supports **1-chart layouts** (in addition to 2 and 4 charts):
+  - Captures the single open TradingView chart (symbol, timeframe and latest view
+    state) into a saved layout with 1 cell.
+  - Clicking that saved layout opens the chart (using the latest timeframe/view state);
+    if it is already open, focuses its tab instead of opening another one.
+  - Saved layout list shows `1 chart · …`; popup empty text/error updated accordingly.
+
 ## [1.8.0] — 2026-12-27
 
 ### Removed
