@@ -32,7 +32,8 @@ this project uses [Semantic Versioning](https://semver.org/).
   plus Chrome Web Store screenshots (1280×800, 24-bit PNG, no alpha) under
   `docs/screenshots/cws/`: redesigned Split View (`01-split-view-1280x800.png`, also
   used in READMEs), Chart split popup and Shield popup; plus Small promo tile
-  (`small-promo-tile-440x280.png`, 440×280, 24-bit PNG, no alpha).
+  (`small-promo-tile-440x280.png`, 440×280) and Marquee promo tile
+  (`marquee-promo-tile-1400x560.png`, 1400×560), both 24-bit PNG, no alpha.
 - Automated tests for the Watchlist feature and popup-off scan state (16 → 22 checks).
 
 ### Fixed

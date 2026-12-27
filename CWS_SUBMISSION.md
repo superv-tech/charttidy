@@ -134,6 +134,11 @@ the extension upload zip (see section 5).
 - `docs/screenshots/cws/small-promo-tile-440x280.png` — ChartTidy "BLOCK THE NOISE." tile
   with popup preview.
 
+**Marquee promo tile (optional — 1400×560 Canvas, 24-bit PNG, no alpha):**
+
+- `docs/screenshots/cws/marquee-promo-tile-1400x560.png` — wide ChartTidy banner:
+  "BLOCK THE NOISE." + Chart split and Shield popup previews.
+
 ---
 
 ## 4. Privacy policy URL
