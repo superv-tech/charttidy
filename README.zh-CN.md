@@ -16,7 +16,7 @@
 
 同一 Chrome 窗口内并排显示 2 个真实 TradingView 图表（**Split 2 / Split View**）：
 
-![ChartTidy Split 2 — 同一 Chrome 窗口内的 2 个真实 TradingView 图表](docs/screenshots/split-view.png)
+![ChartTidy Split 2 — 同一 Chrome 窗口内的 2 个真实 TradingView 图表](docs/screenshots/cws/01-split-view-1280x800.png)
 
 扩展弹窗：
 

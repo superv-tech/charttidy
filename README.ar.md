@@ -17,7 +17,7 @@ TradingView حقيقية متعددة الرسوم البيانية** (رسما�
 
 رسمان حقيقيان لـ TradingView جنبًا إلى جنب في نافذة Chrome واحدة (**Split 2 / Split View**):
 
-![ChartTidy Split 2 — رسمان حقيقيان لـ TradingView في نافذة Chrome واحدة](docs/screenshots/split-view.png)
+![ChartTidy Split 2 — رسمان حقيقيان لـ TradingView في نافذة Chrome واحدة](docs/screenshots/cws/01-split-view-1280x800.png)
 
 نافذة الإضافة:
 

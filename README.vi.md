@@ -17,7 +17,7 @@ sổ 2×2) và lưu layout.
 
 Hai chart TradingView thật đặt cạnh nhau trong cùng 1 cửa sổ Chrome (**Split 2 / Split View**):
 
-![ChartTidy Split 2 — hai chart TradingView thật cạnh nhau trong 1 cửa sổ Chrome](docs/screenshots/split-view.png)
+![ChartTidy Split 2 — hai chart TradingView thật cạnh nhau trong 1 cửa sổ Chrome](docs/screenshots/cws/01-split-view-1280x800.png)
 
 Popup extension:
 
@@ -220,7 +220,7 @@ charttidy/
 ├── tests/content-test.html
 ├── docs/
 │   ├── privacy.html           ← trang chính sách tĩnh cho GitHub Pages
-│   └── screenshots/           ← ảnh cho README (split-view.png, popup-chart-split.png, popup-shield.png)
+│   └── screenshots/           ← ảnh README + cws/ (screenshot 1280×800 cho Chrome Web Store)
 ├── PRIVACY.md                 ← English (dùng làm Privacy Policy URL cho CWS)
 ├── PRIVACY.vi.md              ← bản tiếng Việt
 ├── CWS_SUBMISSION.md          ← câu trả lời copy-paste cho Chrome Web Store Dashboard

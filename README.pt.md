@@ -18,7 +18,7 @@ View dentro da mesma janela do Chrome, ou 4 janelas em grade 2×2) com layouts s
 
 Dois gráficos reais do TradingView lado a lado em uma única janela do Chrome (**Split 2 / Split View**):
 
-![ChartTidy Split 2 — dois gráficos reais do TradingView em uma única janela do Chrome](docs/screenshots/split-view.png)
+![ChartTidy Split 2 — dois gráficos reais do TradingView em uma única janela do Chrome](docs/screenshots/cws/01-split-view-1280x800.png)
 
 Popup da extensão:
 

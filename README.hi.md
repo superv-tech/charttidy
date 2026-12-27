@@ -17,7 +17,7 @@ Chrome / Edge / Brave / Cốc Cốc के लिए Manifest V3 एक्सट
 
 एक ही Chrome विंडो में साथ-साथ 2 असली TradingView चार्ट (**Split 2 / Split View**):
 
-![ChartTidy Split 2 — एक ही Chrome विंडो में 2 असली TradingView चार्ट](docs/screenshots/split-view.png)
+![ChartTidy Split 2 — एक ही Chrome विंडो में 2 असली TradingView चार्ट](docs/screenshots/cws/01-split-view-1280x800.png)
 
 एक्सटेंशन पॉपअप:
 

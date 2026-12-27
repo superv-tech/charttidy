@@ -18,7 +18,7 @@ Chrome / Edge / Brave / Cốc Cốc-এর জন্য Manifest V3 এক্স
 
 একই Chrome উইন্ডোতে পাশাপাশি 2টি আসল TradingView চার্ট (**Split 2 / Split View**):
 
-![ChartTidy Split 2 — একই Chrome উইন্ডোতে 2টি আসল TradingView চার্ট](docs/screenshots/split-view.png)
+![ChartTidy Split 2 — একই Chrome উইন্ডোতে 2টি আসল TradingView চার্ট](docs/screenshots/cws/01-split-view-1280x800.png)
 
 এক্সটেনশন পপআপ:
 

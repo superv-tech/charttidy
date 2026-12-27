@@ -18,7 +18,7 @@ Watchlist на страницах графиков и добавляет **на�
 
 Два настоящих графика TradingView рядом в одном окне Chrome (**Split 2 / Split View**):
 
-![ChartTidy Split 2 — два настоящих графика TradingView в одном окне Chrome](docs/screenshots/split-view.png)
+![ChartTidy Split 2 — два настоящих графика TradingView в одном окне Chrome](docs/screenshots/cws/01-split-view-1280x800.png)
 
 Попап расширения:
 

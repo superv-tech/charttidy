@@ -19,7 +19,7 @@ diseños guardados.
 
 Dos gráficos reales de TradingView lado a lado en una sola ventana de Chrome (**Split 2 / Split View**):
 
-![ChartTidy Split 2 — dos gráficos reales de TradingView en una sola ventana de Chrome](docs/screenshots/split-view.png)
+![ChartTidy Split 2 — dos gráficos reales de TradingView en una sola ventana de Chrome](docs/screenshots/cws/01-split-view-1280x800.png)
 
 Popup de la extensión:
 

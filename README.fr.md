@@ -19,7 +19,7 @@ en grille 2×2) avec des agencements enregistrés.
 
 Deux vrais graphiques TradingView côte à côte dans une seule fenêtre Chrome (**Split 2 / Split View**) :
 
-![ChartTidy Split 2 — deux vrais graphiques TradingView dans une seule fenêtre Chrome](docs/screenshots/split-view.png)
+![ChartTidy Split 2 — deux vrais graphiques TradingView dans une seule fenêtre Chrome](docs/screenshots/cws/01-split-view-1280x800.png)
 
 Popup de l'extension :
 

@@ -18,7 +18,7 @@ windows in a 2×2 grid) with saved layouts.
 
 Two real TradingView charts side by side in a single Chrome window (**Split 2 / Split View**):
 
-![ChartTidy Split 2 — two real TradingView charts in one Chrome window](docs/screenshots/split-view.png)
+![ChartTidy Split 2 — two real TradingView charts in one Chrome window](docs/screenshots/cws/01-split-view-1280x800.png)
 
 The extension popup:
 

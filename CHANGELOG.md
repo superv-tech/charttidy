@@ -27,11 +27,11 @@ this project uses [Semantic Versioning](https://semver.org/).
 - Multi-language README: English is now the default (`README.md`), with translations for
   Vietnamese, Simplified Chinese, Hindi, Spanish, French, Arabic, Portuguese, Russian and
   Bengali — 10 languages total, each with a language switcher.
-- README screenshots under `docs/screenshots/`: real Split View capture
-  (`split-view.png`) and popup captures (`popup-chart-split.png`, `popup-shield.png`),
-  embedded in all 10 language READMEs.
-- Chrome Web Store screenshots (1280×800, 24-bit PNG, no alpha) under
-  `docs/screenshots/cws/`: Split View, Chart split popup, Shield popup.
+- README screenshots under `docs/screenshots/`: popup captures
+  (`popup-chart-split.png`, `popup-shield.png`) embedded in all 10 language READMEs,
+  plus Chrome Web Store screenshots (1280×800, 24-bit PNG, no alpha) under
+  `docs/screenshots/cws/`: redesigned Split View (`01-split-view-1280x800.png`, also
+  used in READMEs), Chart split popup and Shield popup.
 - Automated tests for the Watchlist feature and popup-off scan state (16 → 22 checks).
 
 ### Fixed
