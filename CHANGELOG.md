@@ -24,6 +24,9 @@ this project uses [Semantic Versioning](https://semver.org/).
     collection), permission justifications (`storage`, `scripting`,
     `declarativeNetRequest`, host permissions), store listing copy and upload file list.
 - `LICENSE` (MIT), `.gitignore`, and this `CHANGELOG.md`.
+- Multi-language README: English is now the default (`README.md`), with translations for
+  Vietnamese, Simplified Chinese, Hindi, Spanish, French, Arabic, Portuguese, Russian and
+  Bengali — 10 languages total, each with a language switcher.
 - Automated tests for the Watchlist feature and popup-off scan state (16 → 22 checks).
 
 ### Fixed

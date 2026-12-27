@@ -1,187 +1,193 @@
 # ChartTidy — Web Extension (TradingView workspace toolkit)
 
-Extension Manifest V3 cho Chrome / Edge / Brave / Cốc Cốc — bộ công cụ dọn dẹp workspace
-**TradingView web**: chặn popup khuyến mãi (coupon, sale, countdown, upgrade…) và
-quảng cáo/tracker, tự đóng Watchlist khi vào chart, kèm chế độ **chia màn hình nhiều
-chart TradingView thật** (2 chart dạng Split View trong cùng 1 cửa sổ Chrome, hoặc 4 cửa
-sổ 2×2) và lưu layout.
+**Languages:** **English** · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [हिन्दी](README.hi.md) · [Español](README.es.md) · [Français](README.fr.md) · [العربية](README.ar.md) · [Português](README.pt.md) · [Русский](README.ru.md) · [বাংলা](README.bn.md)
 
-> Đây là bản dành cho **TradingView web**. Bản Desktop (macOS) dùng script riêng, không nằm trong repo này.
+Manifest V3 extension for Chrome / Edge / Brave / Cốc Cốc — a toolkit that tidies up the
+**TradingView web** workspace: blocks promo popups (coupon, sale, countdown, upgrade…) and
+ads/trackers, auto-collapses the Watchlist sidebar on chart pages, and adds **real
+multi-chart TradingView layouts** (2 charts in Split View inside one Chrome window, or four
+windows in a 2×2 grid) with saved layouts.
+
+> This is the **TradingView web** build. The Desktop (macOS) version uses a separate script
+> and is not part of this repository.
 >
-> ChartTidy là tiện ích độc lập, **không liên kết, không được TradingView tài trợ hay
-> chứng thực**. TradingView là thương hiệu của TradingView, Inc.
+> ChartTidy is an independent project and is **not affiliated with, sponsored by, or endorsed
+> by TradingView**. TradingView is a trademark of TradingView, Inc.
 
-## Tính năng
+## Features
 
-- **Tự đóng popup khuyến mãi**: nhận diện popup coupon/sale/upgrade qua cấu trúc DOM
-  (`modal-`/`dialog-`), banner cảnh báo thanh toán (`banner-`/`cancelled-` + text
+- **Auto-close promo popups**: detects coupon/sale/upgrade popups by DOM structure
+  (`modal-`/`dialog-`), payment warning banners (`banner-`/`cancelled-` + text
   "Payment didn't go through…", "subscription was suspended")
-  (CSS module prefix `modal-`, `dialog-`, `coupon-`, `countdownWrapper-`…), link
-  `coupon_popup` / `coupon_offer=true` và nội dung text khuyến mãi.
-  - Ưu tiên click nút **Close** của app để React tự dọn state/backdrop/scroll.
-  - Fallback: gửi `Escape`, gỡ DOM, dọn backdrop `position: fixed` rỗng cùng z-index,
-    khôi phục scroll nếu bị khoá.
-  - CSS `:has()` ẩn popup ngay từ đầu để không bị nháy.
-- **Ẩn banner khuyến mãi nổi** (fixed/sticky) có nội dung giảm giá rõ ràng.
-- **Ẩn banner cảnh báo thanh toán / subscription bị treo**: ví dụ
+  (CSS module prefixes `modal-`, `dialog-`, `coupon-`, `countdownWrapper-`…), links
+  containing `coupon_popup` / `coupon_offer=true`, and promotional text.
+  - Prefers clicking the app's own **Close** button so React cleans up state/backdrop/scroll.
+  - Fallbacks: dispatch `Escape`, remove the DOM node, clean empty `position: fixed`
+    backdrops with the same z-index, restore scroll if locked.
+  - CSS `:has()` hides the popup immediately so it doesn't flash.
+- **Hide floating promo banners** (fixed/sticky) with clear discount content.
+- **Hide payment-failure / suspended-subscription banners**: e.g.
   `Payment didn't go through, so your access to Essential subscription was suspended.`
-  kèm nút `Reactivate` / `Close` (class `banner-… cancelled-…`). Extension click nút Close
-  của app trước; nếu không được sẽ ẩn cả wrapper bằng attribute `data-tvab-hidden` (khôi phục
-  khi tắt extension).
-- **Đóng promo dialog "Ad blocker detected"** (paywall ad-free: "You're currently using
-  our free, ad-supported TradingView plan… upgrade to one of our ad-free plans",
-  nút `data-qa-id="promo-dialog-close-button"`, class `container-…` / `galleryWrapper-…`).
-  Dialog này bị đóng **luôn** (kể cả ngay sau khi click Upgrade/Pricing) vì nó chặn dùng app.
-- **Chặn network request** tới ad/tracking domains (doubleclick, googlesyndication,
-  google-analytics, Google Tag Manager, Facebook Pixel, Hotjar, Amplitude, Criteo,
-  Taboola, Outbrain…) — chỉ áp dụng cho request khởi nguồn từ `tradingview.com`.
-- **Tôn trọng thao tác chủ động**: nếu bạn vừa click Pricing/Upgrade/Subscribe,
-  modal mời nâng cấp mở trong 4 giây kế tiếp sẽ **không** bị đóng.
-  Modal có form đăng nhập / thanh toán cũng không bị đụng tới.
-- **Tự đóng Watchlist khi mới vào TradingView**: chỉ chạy trên trang chart (`/chart`,
-  `/chart/...`). Sau khi trang tải xong, content script tìm widgetbar Watchlist đang mở và
-  click nút toggle Watchlist trên right toolbar (ưu tiên nút có `aria-label`/`title` chứa
-  "watchlist", fallback `[data-name="right-toolbar"] button[data-name="base"]`) để đóng gọn
-  — thử lại tối đa 4 lần, timeout 20 giây. Chỉ đóng **một lần** mỗi lần tải trang: nếu bạn
-  tự mở lại thì extension không đóng nữa. Có công tắc **Watchlist on load** trong popup
-  (mặc định bật, key `closeWatchlist` trong `tvab_settings`).
-- **Toggle riêng**: bật/tắt toàn bộ, popup khuyến mãi, network blocking, watchlist on load.
-- **Thống kê**: số popup đã đóng trên tab hiện tại + tổng cộng; badge đếm trên icon.
-- **Nút "Quét & đóng popup ngay"**: quét lại trang TradingView đang mở; tự inject
-  content script cho tab mở sẵn trước khi cài extension.
-- **Chia màn hình TradingView thật** (không phải widget nhúng): dùng đúng phiên đăng nhập,
-  layout, indicator, công cụ vẽ của bạn.
-  - **Chia 2 màn hình** — trên Chrome 155+: dùng **Chrome Split View API** để đưa 2 chart
-    (chart thật của bạn + 1 chart TradingView khác) nằm cạnh nhau trong **cùng 1 cửa sổ
-    Chrome** (2 tab con chia đôi, không còn 2 cửa sổ rời như trước). Tab chart bạn đang mở
-    được giữ nguyên làm pane trái (không reload); pane phải lấy từ tab chart TradingView
-    khác đang mở, nếu không có thì dùng mã mặc định (XAUUSD, BTCUSDT, EURUSD, US500).
-    Trình duyệt chưa có Split View API sẽ fallback về 2 cửa sổ popup cạnh nhau.
-  - **Chia 4 màn hình** — 4 cửa sổ TradingView thật, dàn 2×2 kín màn hình; các cửa sổ do
-    extension tạo được dùng lại khi bấm chia lại (giữ nguyên chart bạn đã chỉnh); chuyển
-    4 → 2 (theo cách cũ) đóng bớt 2 cửa sổ dư do extension tạo.
-  - Không can thiệp cửa sổ/tab khác của bạn. Bấm **Chia 2 màn hình** (Split View) sẽ đóng
-    các cửa sổ popup do extension tạo trước đó (từ **Chia 4 màn hình**) nếu còn mở.
-- Chạy hoàn toàn cục bộ, không thu thập dữ liệu, không gửi request ra ngoài.
+  with `Reactivate` / `Close` buttons (class `banner-… cancelled-…`). The extension clicks
+  the app's Close button first; otherwise it hides the whole wrapper with the
+  `data-tvab-hidden` attribute (restored when the extension is turned off).
+- **Close the "Ad blocker detected" promo dialog** (ad-free paywall: "You're currently using
+  our free, ad-supported TradingView plan… upgrade to one of our ad-free plans", button
+  `data-qa-id="promo-dialog-close-button"`, class `container-…` / `galleryWrapper-…`).
+  This dialog is **always** closed (even right after clicking Upgrade/Pricing) because it
+  blocks using the app.
+- **Block network requests** to ad/tracking domains (doubleclick, googlesyndication,
+  google-analytics, Google Tag Manager, Facebook Pixel, Hotjar, Amplitude, Criteo, Taboola,
+  Outbrain…) — only for requests initiated by `tradingview.com`.
+- **Respect deliberate user actions**: if you just clicked Pricing/Upgrade/Subscribe, an
+  upgrade modal opening in the next 4 seconds is **not** closed. Modals with login/payment
+  forms are never touched.
+- **Auto-close the Watchlist on load**: only runs on chart pages (`/chart`, `/chart/...`).
+  After the page loads, the content script finds an open Watchlist widgetbar and clicks the
+  Watchlist toggle button on the right toolbar (prefers a button whose `aria-label`/`title`
+  contains "watchlist", falls back to `[data-name="right-toolbar"] button[data-name="base"]`)
+  to collapse it — up to 4 attempts, 20-second timeout. Closes **once** per page load: if you
+  reopen it yourself, the extension won't close it again. Toggle **Watchlist on load** in the
+  popup (on by default, key `closeWatchlist` in `tvab_settings`).
+- **Individual toggles**: master on/off, promo popups, network blocking, watchlist on load.
+- **Stats**: popups closed on the current tab + all time; badge counter on the icon.
+- **"Scan & close popups now" button**: rescans the open TradingView page; injects the content
+  script into tabs that were open before the extension was installed.
+- **Real TradingView multi-chart layouts** (not embedded widgets): uses your real session,
+  layouts, indicators and drawings.
+  - **Split 2** — on Chrome 155+: uses the **Chrome Split View API** to place 2 charts (your
+    current chart + another TradingView chart) side by side **in the same Chrome window**
+    (two split child tabs, no more two detached windows). Your active chart tab stays as the
+    left pane (no reload); the right pane comes from another open TradingView chart tab, or
+    default symbols (XAUUSD, BTCUSDT, EURUSD, US500) if none. Browsers without the Split
+    View API fall back to two side-by-side popup windows.
+  - **Split 4** — 4 real TradingView windows in a 2×2 grid filling the current screen;
+    windows created by the extension are reused when splitting again (keeping the charts you
+    adjusted); switching 4 → 2 (legacy path) closes the two extra extension-created windows.
+  - Never touches your other windows/tabs. Clicking **Split 2** (Split View) closes
+    previously created extension popup windows (from **Split 4**) if still open.
+- Runs fully locally: no data collection, no external requests.
 
-## Cài đặt
+## Install
 
-1. Mở `chrome://extensions` (Edge: `edge://extensions`).
-2. Bật **Developer mode**.
-3. Bấm **Load unpacked** và chọn thư mục repo `charttidy`.
-4. Ghim extension lên toolbar (biểu tượng mảnh ghép → 📌).
-5. Mở hoặc tải lại `https://www.tradingview.com/`.
-   - Nếu tab TradingView đang mở sẵn từ trước: mở popup extension → **Quét & đóng popup ngay**
-     (extension sẽ tự inject content script), hoặc đơn giản tải lại trang.
+1. Open `chrome://extensions` (Edge: `edge://extensions`).
+2. Enable **Developer mode**.
+3. Click **Load unpacked** and select the `charttidy` repository folder.
+4. Pin the extension to the toolbar (puzzle icon → 📌).
+5. Open or reload `https://www.tradingview.com/`.
+   - If a TradingView tab was already open: open the extension popup → **Scan & close popups
+     now** (the extension injects the content script itself), or simply reload the page.
 
-## Sử dụng
+## Usage
 
-Bấm icon extension trên toolbar:
+Click the extension icon on the toolbar.
 
-Popup có giao diện 2 tab, mặc định mở **01 Chart split**: **01 Chart split** và **02 Shield**.
+The popup has 2 tabs, with **01 Chart split** open by default: **01 Chart split** and
+**02 Shield**.
 
-| Thành phần | Ý nghĩa |
+| Component | Meaning |
 |---|---|
-| **Blocking engine** | Công tắc tổng. Tắt → gỡ CSS ẩn, ngừng quét, tắt ruleset mạng. |
-| **Promo popups** | Tự đóng coupon/sale/upgrade popup + ẩn banner nổi khuyến mãi. |
-| **Ad & tracker requests** | Bật/tắt ruleset `declarativeNetRequest` chặn ad/tracking domains. |
-| **Watchlist on load** | Tự đóng watchlist sidebar bên phải khi mới vào chart (mặc định bật). |
-| **Closed on this tab / Closed all time** | Thống kê số popup/banner đã xử lý. |
-| **Scan & close popups** | Quét lại DOM hiện tại của tab TradingView. |
-| **Solo (1 chart)** | Về lại 1 chart: tách Split View và đóng cửa sổ chart dư do extension tạo. |
-| **Split 2** | Chia 2 chart TradingView thật cạnh nhau trong cùng 1 cửa sổ Chrome (Split View, Chrome 155+; trình duyệt cũ fallback 2 cửa sổ popup). |
-| **Split 4** | Mở 4 cửa sổ TradingView thật (2×2) kín màn hình hiện tại. |
-| **Saved layouts** | **+ Save current** lưu layout 2/4 chart đang mở (đọc mã + khung thật từ DOM chart); bấm vào layout đã lưu để mở lại; nút bút chì để **đổi tên** (inline, Enter/lưu hoặc Esc/huỷ); nút × để xoá. |
+| **Blocking engine** | Master switch. Off → removes hiding CSS, stops scanning, disables the network ruleset. |
+| **Promo popups** | Auto-closes coupon/sale/upgrade popups + hides floating promo banners. |
+| **Ad & tracker requests** | Toggles the `declarativeNetRequest` ruleset that blocks ad/tracking domains. |
+| **Watchlist on load** | Auto-collapses the right watchlist sidebar when a chart loads (on by default). |
+| **Closed on this tab / Closed all time** | Statistics of popups/banners handled. |
+| **Scan & close popups** | Rescans the DOM of the current TradingView tab. |
+| **Solo (1 chart)** | Return to 1 chart: leaves Split View and closes extra extension-created chart windows. |
+| **Split 2** | Place 2 real TradingView charts side by side in the same Chrome window (Split View, Chrome 155+; older browsers fall back to 2 popup windows). |
+| **Split 4** | Open 4 real TradingView windows (2×2) filling the current screen. |
+| **Saved layouts** | **+ Save current** saves the open 2/4-chart layout (reads the real symbol + timeframe from the chart DOM); click a saved layout to reopen it; pencil button to **rename** (inline, Enter/save or Esc/cancel); × button to delete. |
 
-Badge trên icon: số màu đỏ = số popup đã đóng trên tab đó; `OFF` = extension đang tắt.
+Badge on the icon: red number = popups closed on that tab; `OFF` = extension is off.
 
-### Chuyển layout thông minh
+### Smart layout switching
 
-- **Layout đang mở sẵn** (cặp Split View hoặc bộ 4 cửa sổ chart của layout đó, kể cả ở tab/cửa sổ khác):
-  bấm vào layout trong **Saved layouts** → extension chỉ **chuyển tới tab/cửa sổ đó** (focus + active tab),
-  không tạo thêm tab/cửa sổ mới. Toast báo `Switched to <tên layout>.`
-- **Layout chưa mở** → bấm vào layout → extension **mở thêm** layout mới ở tab/cửa sổ khác
-  (cặp Split View mới hoặc 4 cửa sổ popup mới) và **không đóng layout cũ** — nhiều layout
-  có thể cùng mở song song; bấm lại layout nào thì chuyển về đúng layout đó.
-- Registry các layout đã mở lưu trong `chrome.storage.session` (key
-  `tvab_open_layout_registry`); các cặp Split View / cửa sổ popup của layout được tạo mới
-  hoàn toàn (không ghi đè tab chart đơn bạn tự mở). Nếu registry mất, layout vẫn được nhận
-  diện lại theo mã + khung chart đang mở (cặp Split View).
+- **Layout already open** (its Split View pair or 4-window group, even in another tab/window):
+  clicking the layout in **Saved layouts** only **switches to that tab/window** (focus +
+  active tab) and does not create new tabs/windows. Toast: `Switched to <layout name>.`
+- **Layout not open** → clicking the layout **opens** the new layout in separate tabs/windows
+  (a new Split View pair or 4 new popup windows) and **does not close the old layout** —
+  several layouts can stay open in parallel; clicking a layout switches back to it.
+- The registry of open layouts is stored in `chrome.storage.session` (key
+  `tvab_open_layout_registry`); layout Split View pairs / popup windows are created fresh
+  (never overwriting a single chart tab you opened yourself). If the registry is lost,
+  layouts are still recognized again from the symbol + timeframe of the open chart
+  (Split View pair).
 
-## Chia màn hình TradingView thật
+## Real TradingView multi-chart layouts
 
-### Chia 2 màn hình — cùng 1 cửa sổ Chrome (Split View, Chrome 155+)
+### Split 2 — same Chrome window (Split View, Chrome 155+)
 
-1. `popup.js` lấy tab/cửa sổ hiện tại và gửi message `TVAB_SPLIT_CHARTS` (`count: 2`,
-   `windowId`, `activeTabId`, `bounds`) cho service worker.
-2. Service worker kiểm tra trình duyệt có Split View API (`chrome.tabs.createSplit` /
-   `chrome.tabs.unsplit`, Chrome 155+) hay không.
-3. Nếu có: dùng tab chart TradingView đang mở làm **pane trái** (giữ nguyên, không reload);
-   tạo **pane phải** bằng `chrome.tabs.create({ url, windowId, splitWithTabId: baseTab.id })`
-   — Chrome ghép 2 tab cạnh nhau trong cùng cửa sổ. URL pane phải lấy từ tab chart
-   TradingView khác đang mở (ưu tiên tab active/gần nhất), nếu không có thì dùng mã mặc định
-   (XAUUSD, BTCUSDT, EURUSD, US500).
-   - Nếu tab active chưa phải chart TradingView: tìm tab chart TradingView khác trong cùng
-     cửa sổ; nếu không có thì tạo tab chart mới rồi ghép cặp.
-   - Nếu tab active đã ở Split View với 1 chart TradingView khác: giữ nguyên (báo đã chia).
-   - Nếu tab active đang Split View với tab không phải chart: tách Split View cũ
-     (`chrome.tabs.unsplit`), rồi ghép tab chart đó với chart TradingView mới.
-   - Nếu tab chart đang pinned/nằm trong tab group không ghép được: fallback tạo 2 tab
-     TradingView mới trong cùng cửa sổ rồi ghép Split View.
-   - Đóng các cửa sổ popup do extension tạo trước đó (nếu có).
-4. Kết quả: 2 chart nằm cạnh nhau **trong cùng 1 cửa sổ Chrome** (2 tab con của Split View)
-   — không còn 2 cửa sổ rời với 2 thanh tiêu đề như trước. Lưu ý: Chrome Split View vẫn là
-   **2 tab** hiển thị cạnh nhau trong 1 cửa sổ, không phải 1 tab duy nhất chứa 2 chart.
-   Muốn 1 tab duy nhất với chart thật cần dùng multi-chart layout native của TradingView
-   (gói trả phí).
-5. Trên trình duyệt chưa hỗ trợ Split View API (Chrome < 155, Edge/Brave/Cốc Cốc bản cũ):
-   fallback về 2 cửa sổ popup TradingView thật cạnh nhau (cách cũ).
+1. `popup.js` gets the current tab/window and sends the `TVAB_SPLIT_CHARTS` message (`count: 2`,
+   `windowId`, `activeTabId`, `bounds`) to the service worker.
+2. The service worker checks whether the browser has the Split View API
+   (`chrome.tabs.createSplit` / `chrome.tabs.unsplit`, Chrome 155+).
+3. If yes: uses the open TradingView chart tab as the **left pane** (kept as-is, no reload);
+   creates the **right pane** with `chrome.tabs.create({ url, windowId, splitWithTabId: baseTab.id })`
+   — Chrome pairs the 2 tabs side by side in the same window. The right pane URL comes from
+   another open TradingView chart tab (prefers the active/most recent tab), otherwise default
+   symbols (XAUUSD, BTCUSDT, EURUSD, US500).
+   - If the active tab is not a TradingView chart: find another TradingView chart tab in the
+     same window; if none, create a new chart tab and pair it.
+   - If the active tab is already in Split View with another TradingView chart: keep as-is
+     (report already split).
+   - If the active tab is in Split View with a non-chart tab: unsplit the old Split View
+     (`chrome.tabs.unsplit`), then pair that chart tab with a new TradingView chart.
+   - If the chart tab is pinned / in a tab group and can't be paired: fall back to creating
+     2 new TradingView tabs in the same window and pairing them in Split View.
+   - Close previously created extension popup windows, if any.
+4. Result: 2 charts side by side **in the same Chrome window** (2 child tabs of Split View)
+   — no more two detached windows with two title bars. Note: Chrome Split View is still
+   **2 tabs** displayed side by side in 1 window, not 1 tab containing 2 charts. For a single
+   tab with real charts you need TradingView's native multi-chart layout (paid plan).
+5. On browsers without the Split View API (Chrome < 155, older Edge/Brave/Cốc Cốc): fall back
+   to 2 real TradingView popup windows side by side (legacy behavior).
 
-### Chia 4 màn hình — 4 cửa sổ thật (2×2)
+### Split 4 — 4 real windows (2×2)
 
-1. Service worker lấy URL các tab chart TradingView đang mở (ưu tiên tab active/gần nhất),
-   bổ sung mã mặc định nếu chưa đủ 4 URL.
-2. Với cửa sổ mới: `chrome.windows.create({ url, type: 'popup', left, top, width, height })`
-   tại URL TradingView thật. Với cửa sổ do extension tạo từ lần trước (ID lưu trong
-   `chrome.storage.session`, key `tvab_split_windows`): `chrome.windows.update` để đặt lại
-   vị trí/kích thước mà **không reload** — giữ nguyên chart/indicator bạn đã chỉnh.
-3. Kết quả: 4 cửa sổ TradingView thật dàn 2×2 kín màn hình đang dùng. Bấm chia lại cùng
-   kích thước chỉ đặt lại vị trí các cửa sổ đã có; chuyển 4 → 2 (cách cũ) giữ 2 cửa sổ đầu,
-   đóng 2 cửa sổ dư; chuyển 2 → 4 giữ 2 cửa sổ cũ, mở thêm 2.
-4. Cửa sổ/tab TradingView bạn tự mở không bị đóng hay di chuyển.
+1. The service worker collects URLs of open TradingView chart tabs (prefers the active/most
+   recent tab) and fills in default symbols if fewer than 4 URLs.
+2. For a new window: `chrome.windows.create({ url, type: 'popup', left, top, width, height })`
+   at the real TradingView URL. For windows created by the extension earlier (IDs stored in
+   `chrome.storage.session`, key `tvab_split_windows`): `chrome.windows.update` repositions
+   them **without reloading** — keeping the chart/indicators you adjusted.
+3. Result: 4 real TradingView windows tiled 2×2 across the current screen. Re-splitting with
+   the same size only repositions existing windows; switching 4 → 2 (legacy path) keeps the
+   first 2 windows and closes the 2 extras; switching 2 → 4 keeps the 2 old windows and opens
+   2 more.
+4. TradingView windows/tabs you opened yourself are never closed or moved.
 
-`popup.js`/service worker chỉ dùng `chrome.windows`, `chrome.tabs` (đọc URL tab TradingView
-nhờ `host_permissions` có sẵn; Split View API không cần permission) và
-`chrome.storage.session` — không cần thêm permission. Lưu ý: mỗi cửa sổ/tab là app
-TradingView thật nên tốn RAM; crosshair/indicator không đồng bộ giữa các chart.
+`popup.js`/the service worker only use `chrome.windows`, `chrome.tabs` (reading TradingView
+tab URLs via the existing `host_permissions`; the Split View API needs no permission) and
+`chrome.storage.session` — no extra permissions required. Note: each window/tab is a real
+TradingView app, so it uses RAM; crosshair/indicators are not synced between charts.
 
-## Cách hoạt động
+## How it works
 
-- `content/content.js` (chạy ở `document_start` trên `*.tradingview.com`):
-  - `MutationObserver` + quét định kỳ 2,5 giây.
-  - Phân loại modal:
-    - **Tín hiệu cứng**: `[class*="coupon-"]`, `[class*="countdownWrapper-"]`,
-      link chứa `coupon_popup` / `coupon_offer=true`.
-    - **Tín hiệu text**: `up to 70% off`, `% off`, `offer ends in`, `explore offers`,
-      `christmas sale`, `free trial`, `upgrade now…` kèm CTA/plan context.
-  - Leo lên root modal cao nhất (`modal-…`, `dialog-…`, `[role="dialog"]`, `[aria-modal="true"]`)
-    rồi click nút close / gỡ bỏ.
-- `content/content.css`: ẩn tức thì các modal có chứa dấu hiệu coupon/countdown,
-  chỉ khi `<html>` có class `tvab-active` (do content script thêm khi bật).
-- `rules/ads_rules.json`: ruleset tĩnh `declarativeNetRequest` (5 rule, gồm cả rule
-  riêng cho Facebook Pixel `facebook.com/tr` và `connect.facebook.net/.../fbevents.js`
-  để không chặn SDK đăng nhập Facebook).
-- `background/service-worker.js`: đồng bộ ruleset theo settings, đếm popup đã đóng,
-  cập nhật badge theo tab, reset khi tab tải lại; xử lý `TVAB_SPLIT_CHARTS`: chia 2 chart
-  trong cùng cửa sổ bằng Chrome Split View API (`chrome.tabs.create` với `splitWithTabId`,
-  `chrome.tabs.unsplit`), chia 4 cửa sổ (hoặc fallback) bằng `chrome.windows.create` /
+- `content/content.js` (runs at `document_start` on `*.tradingview.com`):
+  - `MutationObserver` + periodic scan every 2.5 seconds.
+  - Classifies modals:
+    - **Hard signals**: `[class*="coupon-"]`, `[class*="countdownWrapper-"]`, links
+      containing `coupon_popup` / `coupon_offer=true`.
+    - **Text signals**: `up to 70% off`, `% off`, `offer ends in`, `explore offers`,
+      `christmas sale`, `free trial`, `upgrade now…` with CTA/plan context.
+  - Climbs to the highest modal root (`modal-…`, `dialog-…`, `[role="dialog"]`, `[aria-modal="true"]`)
+    then clicks the close button / removes it.
+- `content/content.css`: instantly hides modals containing coupon/countdown signals, only
+  while `<html>` has the `tvab-active` class (added by the content script when enabled).
+- `rules/ads_rules.json`: static `declarativeNetRequest` ruleset (5 rules, including separate
+  rules for Facebook Pixel `facebook.com/tr` and `connect.facebook.net/.../fbevents.js` so
+  the Facebook login SDK isn't blocked).
+- `background/service-worker.js`: syncs the ruleset with settings, counts closed popups,
+  updates per-tab badges, resets on tab reload; handles `TVAB_SPLIT_CHARTS`: Split 2 in the
+  same window via Chrome Split View API (`chrome.tabs.create` with `splitWithTabId`,
+  `chrome.tabs.unsplit`), Split 4 windows (or fallback) via `chrome.windows.create` /
   `chrome.windows.update`.
-- `popup/*`: giao diện điều khiển (2 tab Shield / Chart split, hero canvas torus động,
-  thống kê đếm số, saved layouts, toast trạng thái). Định hướng thẩm mỹ & token:
-  xem `DESIGN_SYSTEM.md`. Font hiển thị Big Shoulders Display (OFL) nằm trong
-  `popup/fonts/`.
+- `popup/*`: control UI (2 tabs Shield / Chart split, animated hero canvas torus, count-up
+  stats, saved layouts, toast status). Design direction & tokens: see `DESIGN_SYSTEM.md`.
+  The display font Big Shoulders Display (OFL) lives in `popup/fonts/`.
 
-## Cấu trúc file
+## File structure
 
 ```
 charttidy/
@@ -200,59 +206,66 @@ charttidy/
 ├── rules/ads_rules.json
 ├── icons/icon{16,32,48,128}.png + icon.svg
 ├── tests/content-test.html
-├── docs/privacy.html          ← trang chính sách tĩnh cho GitHub Pages
-├── PRIVACY.md                 ← English (dùng làm Privacy Policy URL cho CWS)
-├── PRIVACY.vi.md              ← bản tiếng Việt
-├── CWS_SUBMISSION.md          ← câu trả lời copy-paste cho Chrome Web Store Dashboard
+├── docs/privacy.html          ← static privacy page for GitHub Pages
+├── PRIVACY.md                 ← English (Chrome Web Store privacy policy URL)
+├── PRIVACY.vi.md              ← Vietnamese version
+├── CWS_SUBMISSION.md          ← copy-paste answers for Chrome Web Store Dashboard
 ├── LICENSE                    ← MIT
-├── CHANGELOG.md               ← lịch sử phiên bản
+├── CHANGELOG.md               ← release history
 ├── .gitignore
 ├── DESIGN_SYSTEM.md
-└── README.md
+├── README.md                  ← English (default)
+├── README.vi.md / README.zh-CN.md / README.hi.md / README.es.md / README.fr.md
+├── README.ar.md / README.pt.md / README.ru.md / README.bn.md   ← translations
+└── ...
 ```
 
-## Tùy chỉnh / bảo trì
+## Customization / maintenance
 
-TradingView dùng CSS Modules: class có dạng `<localName>-<hash>` (ví dụ
-`modal-RnsOUUv3`, `coupon-x57BnTDn`). **Hash đổi theo build nhưng localName giữ nguyên**,
-nên extension bám vào prefix và cấu trúc/nội dung thay vì class đầy đủ.
+TradingView uses CSS Modules: classes look like `<localName>-<hash>` (e.g.
+`modal-RnsOUUv3`, `coupon-x57BnTDn`). **The hash changes between builds but localName stays
+the same**, so the extension relies on prefixes and structure/content rather than full class
+names.
 
-Nếu TradingView đổi cấu trúc hoặc thêm kiểu popup mới, sửa trong `content/content.js`:
+If TradingView changes its structure or adds a new popup type, edit `content/content.js`:
 
-- Thêm selector dấu hiệu cứng vào `HARD_SIGNAL_SELECTOR`.
-- Thêm selector modal vào `CANDIDATE_SELECTOR`.
-- Thêm regex text khuyến mãi vào `PROMO_TEXT_PATTERNS` / `UPGRADE_PATTERNS`.
-- Thêm domain ad/tracker vào `rules/ads_rules.json` (nhớ `initiatorDomains: ["tradingview.com"]`).
+- Add hard-signal selectors to `HARD_SIGNAL_SELECTOR`.
+- Add modal selectors to `CANDIDATE_SELECTOR`.
+- Add promo text regexes to `PROMO_TEXT_PATTERNS` / `UPGRADE_PATTERNS`.
+- Add ad/tracker domains to `rules/ads_rules.json` (remember `initiatorDomains: ["tradingview.com"]`).
 
-Muốn đổi mã/khung mặc định khi chưa có đủ tab TradingView đang mở: sửa
-`SPLIT_DEFAULT_CELLS` trong `background/service-worker.js`. Chia 2 trong cùng cửa sổ nằm ở
-`splitChartsInWindow` (Split View API); chia 4 / fallback cửa sổ popup nằm ở
+To change the default symbols/timeframes when not enough TradingView tabs are open, edit
+`SPLIT_DEFAULT_CELLS` in `background/service-worker.js`. Split 2 in the same window lives in
+`splitChartsInWindow` (Split View API); Split 4 / popup-window fallback lives in
 `SPLIT_ALLOWED_COUNTS` / `splitCharts`.
 
-Sau khi sửa, vào `chrome://extensions` bấm **Reload** trên extension rồi tải lại tab TradingView.
+After editing, click **Reload** on the extension in `chrome://extensions` and reload the
+TradingView tab.
 
-## Kiểm thử
+## Testing
 
-Mở `tests/content-test.html` bằng Chrome (đợi ~13 giây) để chạy bộ test DOM với markup popup
-coupon mẫu, banner thanh toán mẫu, promo dialog "Ad blocker detected", watchlist mẫu và mock
-`chrome.*` API. Kết quả hiển thị `ALL PASS` / `SOME FAILED` (22 kiểm tra):
+Open `tests/content-test.html` in Chrome (wait ~13 seconds) to run the DOM test suite with
+sample coupon popup markup, a sample payment banner, the "Ad blocker detected" promo dialog,
+sample watchlist markup and mocked `chrome.*` APIs. The result shows `ALL PASS` /
+`SOME FAILED` (22 checks):
 
-- popup coupon bị đóng, backdrop bị dọn, scroll được khôi phục, có gửi message thống kê;
-- modal không phải khuyến mãi (alert xoá) được giữ nguyên;
-- modal có form nhập liệu/thanh toán được giữ nguyên;
-- modal do người dùng chủ động click Upgrade được giữ nguyên;
-- banner nổi khuyến mãi bị ẩn;
-- banner "Payment didn't go through… subscription was suspended" bị ẩn cả wrapper;
-- promo dialog "Ad blocker detected" bị đóng, kể cả khi vừa click Upgrade;
-- tắt extension qua storage → popup mới không bị đóng, class `tvab-active` được gỡ,
-  banner thanh toán được khôi phục;
-- ngoài trang `/chart` → watcher không đụng tới watchlist;
-- trên trang `/chart` → watchlist bị đóng đúng nút Watchlist (không click nhầm nút
-  `data-name="base"` khác như Alerts); người dùng tự mở lại thì extension không đóng nữa;
-- tắt riêng "Promo popups" → scan trả `popups-off` (không phải `disabled`), class
-  `tvab-active` được gỡ và vòng quét 2,5 giây dừng lại.
+- coupon popup closed, backdrop cleaned, scroll restored, stats message sent;
+- non-promo modal (delete confirmation) kept;
+- modal with an input/payment form kept;
+- modal kept when the user deliberately clicked Upgrade;
+- floating promo banner hidden;
+- "Payment didn't go through… subscription was suspended" banner hidden with its wrapper;
+- "Ad blocker detected" promo dialog closed, even right after clicking Upgrade;
+- turning the extension off via storage → new popup not closed, `tvab-active` class removed,
+  payment banner restored;
+- outside `/chart` pages → the watcher does not touch the watchlist;
+- on `/chart` pages → the watchlist is closed using the right Watchlist button (not another
+  `data-name="base"` button such as Alerts); if the user reopens it, the extension does not
+  close it again;
+- turning off only "Promo popups" → scan reports `popups-off` (not `disabled`), the
+  `tvab-active` class is removed and the 2.5-second scan loop stops.
 
-Hoặc chạy headless:
+Or run headless:
 
 ```bash
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
@@ -260,68 +273,67 @@ Hoặc chạy headless:
   "file://$PWD/tests/content-test.html" | grep -o '<title>[^<]*</title>'
 ```
 
-## Giới hạn
+## Limitations
 
-- Chỉ chạy trên `tradingview.com` (và subdomain), không chặn quảng cáo ở website khác.
-- Không can thiệp khi bạn chủ động mở trang pricing/thanh toán/nâng cấp.
-- Quảng cáo dạng native ads (nằm trong nội dung chart/ideas, không tải từ ad domain)
-  có thể không bị phát hiện nếu không có dấu hiệu coupon/sale/upgrade.
-- Nếu tự tay inject lại content script hoặc cài bản mới khi tab TradingView đang mở,
-  hãy tải lại trang hoặc bấm **Quét & đóng popup ngay**.
-- Multi-chart layout **native** của TradingView (nhiều chart trong cùng app) là tính năng
-  trả phí theo gói (Basic 1 chart/tab, Essential 2, Plus 4, Premium 8, Ultimate 16).
-  Extension **không mở khoá** tính năng trả phí này; tính năng chia màn hình ở đây là mở
-  các **cửa sổ/tab TradingView thật** và chia chúng trên màn hình.
-- **Chia 2 màn hình (Split View)** dùng Chrome Split View API nên cần **Chrome 155+** để
-  nằm chung 1 cửa sổ; Chrome cũ hơn / trình duyệt khác fallback 2 cửa sổ popup. Chrome
-  Split View vẫn là **2 tab** đặt cạnh nhau trong cùng 1 cửa sổ — muốn đúng 1 tab duy nhất
-  chứa 2 chart thật thì cần dùng multi-chart layout native của TradingView (gói trả phí).
-- Mỗi chart là app TradingView thật nên tốn RAM; vị trí/kích thước cửa sổ có thể bị trình
-  quản lý cửa sổ của HĐH điều chỉnh; crosshair/indicator không đồng bộ giữa các chart.
-- Khi chuyển từ 4 → 2 (cách cũ), các cửa sổ dư **do extension tạo** sẽ bị đóng. Khi bấm
-  **Chia 2 màn hình** (Split View), các cửa sổ popup **do extension tạo** trước đó cũng
-  sẽ được đóng.
-- Cửa sổ/tab mới lấy URL từ tab chart TradingView đang mở nếu có; nếu không có tab chart
-  nào thì dùng mã mặc định (XAUUSD, BTCUSDT, EURUSD, US500) — bạn đổi mã/khung thoải mái
-  trong từng chart TradingView như bình thường.
+- Only runs on `tradingview.com` (and subdomains); does not block ads on other websites.
+- Does not interfere when you deliberately open pricing/payment/upgrade pages.
+- Native ads (inside chart/ideas content, not loaded from an ad domain) may not be detected
+  if they have no coupon/sale/upgrade markers.
+- If you manually re-inject the content script or install a new version while a TradingView
+  tab is open, reload the page or click **Scan & close popups now**.
+- TradingView's **native** multi-chart layout (multiple charts in the same app) is a paid
+  feature by plan (Basic 1 chart/tab, Essential 2, Plus 4, Premium 8, Ultimate 16). The
+  extension **does not unlock** paid features; its split-screen feature opens **real
+  TradingView windows/tabs** and tiles them on screen.
+- **Split 2 (Split View)** uses the Chrome Split View API and requires **Chrome 155+** to
+  sit in one window; older Chrome / other browsers fall back to 2 popup windows. Chrome
+  Split View is still **2 tabs** side by side in 1 window — a single tab with 2 real charts
+  requires TradingView's native multi-chart layout (paid plan).
+- Each chart is a real TradingView app, so it uses RAM; the OS window manager may adjust
+  window position/size; crosshair/indicators are not synced between charts.
+- Switching 4 → 2 (legacy path) closes the extra **extension-created** windows. Clicking
+  **Split 2** (Split View) also closes previously created **extension-created** popup
+  windows.
+- New windows/tabs take the URL from an open TradingView chart tab if available; otherwise
+  they use default symbols (XAUUSD, BTCUSDT, EURUSD, US500) — change symbol/timeframe freely
+  in each TradingView chart as usual.
 
-## Quyền sử dụng
+## Permissions
 
-| Quyền | Mục đích |
+| Permission | Purpose |
 |---|---|
-| `storage` | Lưu settings, thống kê, đếm theo tab, danh sách cửa sổ chia màn hình (`storage.session`). |
-| `declarativeNetRequest` | Ruleset chặn ad/tracker domains. |
-| `scripting` | Inject content script khi bấm "Quét ngay" trên tab TradingView mở sẵn. |
-| `host_permissions` `*.tradingview.com` | Chỉ chạy content script / inject trên TradingView. |
+| `storage` | Saves settings, stats, per-tab counts, split-window list (`storage.session`). |
+| `declarativeNetRequest` | Static ruleset blocking ad/tracker domains. |
+| `scripting` | Injects the content script when clicking "Scan now" on an already-open TradingView tab. |
+| `host_permissions` `*.tradingview.com` | Runs/injects the content script only on TradingView. |
 
-Chia màn hình **không cần thêm quyền**: `chrome.windows.create` / `chrome.windows.update`
-và Chrome Split View API (`chrome.tabs.create` với `splitWithTabId`, `chrome.tabs.unsplit`)
-không yêu cầu permission; việc đọc URL tab TradingView đang mở dùng `host_permissions`
-`*.tradingview.com` có sẵn.
+Splitting **requires no extra permission**: `chrome.windows.create` / `chrome.windows.update`
+and the Chrome Split View API (`chrome.tabs.create` with `splitWithTabId`, `chrome.tabs.unsplit`)
+need no permission; reading open TradingView tab URLs uses the existing `host_permissions`
+`*.tradingview.com`.
 
-## Quyền riêng tư / publish Chrome Web Store
+## Privacy / Chrome Web Store publishing
 
-- `PRIVACY.md` (English) — chính sách quyền riêng tư: khai báo **không thu thập dữ liệu**,
-  liệt kê dữ liệu lưu cục bộ, quyền và lý do từng permission. Dùng làm Privacy Policy URL
-  khi submit Chrome Web Store.
-- `PRIVACY.vi.md` — bản tiếng Việt cho repo.
-- `docs/privacy.html` — trang HTML tĩnh cùng nội dung để bật GitHub Pages
+- `PRIVACY.md` (English) — privacy policy: declares **no data collection**, lists local-only
+  data, permissions and why each is needed. Use it as the Privacy Policy URL for Chrome Web
+  Store submission.
+- `PRIVACY.vi.md` — Vietnamese version.
+- `docs/privacy.html` — static HTML page with the same content for GitHub Pages
   (`Settings → Pages → /docs` → `https://superv-tech.github.io/charttidy/privacy.html`).
-- `CWS_SUBMISSION.md` — câu trả lời copy-paste cho mục **Privacy practices** +
-  **Permission justifications** (`storage`, `scripting`, `declarativeNetRequest`,
-  host permission `https://*.tradingview.com/*`), kèm store listing copy và danh sách
-  file cần đưa vào zip upload.
+- `CWS_SUBMISSION.md` — copy-paste answers for **Privacy practices** + **Permission
+  justifications** (`storage`, `scripting`, `declarativeNetRequest`, host permission
+  `https://*.tradingview.com/*`), plus store listing copy and the upload zip file list.
 
-**URL công khai (repo `superv-tech/charttidy`):**
+**Public URLs (repo `superv-tech/charttidy`):**
 
 - Repository: `https://github.com/superv-tech/charttidy`
-- Privacy policy URL (sau khi bật GitHub Pages → `/docs`):
+- Privacy policy URL (after enabling GitHub Pages → `/docs`):
   `https://superv-tech.github.io/charttidy/privacy.html`
-- Liên hệ trong privacy policy: GitHub Issues —
+- Contact in privacy policy: GitHub Issues —
   `https://github.com/superv-tech/charttidy/issues`
 
-## Giấy phép
+## License
 
-Mã nguồn phát hành theo giấy phép **MIT** — xem `LICENSE`
-(Copyright © 2026 RedEyesLabs). Font **Big Shoulders Display** đi kèm theo
+Source code is released under the **MIT License** — see `LICENSE`
+(Copyright © 2026 RedEyesLabs). The **Big Shoulders Display** font is bundled under the
 SIL Open Font License 1.1 (`popup/fonts/OFL.txt`).
