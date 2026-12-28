@@ -8,6 +8,8 @@ Chrome / Edge / Brave / Cốc Cốc-এর জন্য Manifest V3 এক্স
 মাল্টি-চার্ট লেআউট** দেয় (একই Chrome উইন্ডোতে Split View-তে 2 চার্ট, বা 2×2 গ্রিডে 4 উইন্ডো) সাথে
 সেভ করা লেআউট।
 
+**Chrome Web Store:** [ChartTidy ইনস্টল করুন](https://chromewebstore.google.com/detail/charttidy/cnjomgljpnajaoemfidjhbndgcimggdo)
+
 > এটি **TradingView web** সংস্করণ। ডেস্কটপ (macOS) সংস্করণ আলাদা স্ক্রিপ্ট ব্যবহার করে এবং এই
 > রিপোজিটরির অংশ নয়।
 >
@@ -66,12 +68,25 @@ Chrome / Edge / Brave / Cốc Cốc-এর জন্য Manifest V3 এক্স
 
 ## ইনস্টল
 
-1. `chrome://extensions` খুলুন (Edge: `edge://extensions`)।
-2. **Developer mode** চালু করুন।
-3. **Load unpacked** ক্লিক করে `charttidy` রিপোজিটরি ফোল্ডার বেছে নিন।
-4. এক্সটেনশনটি টুলবারে পিন করুন (পাজল আইকন → 📌)।
-5. `https://www.tradingview.com/` খুলুন বা রিলোড করুন।
-   - TradingView ট্যাব আগে থেকেই খোলা থাকলে: এক্সটেনশন পপআপ খুলুন → **Scan & close popups**, বা পেজ রিলোড করুন।
+### Chrome Web Store থেকে (প্রস্তাবিত)
+
+1. [Chrome Web Store-এ ChartTidy](https://chromewebstore.google.com/detail/charttidy/cnjomgljpnajaoemfidjhbndgcimggdo) খুলুন।
+2. **Add to Chrome** ক্লিক করে নিশ্চিত করুন।
+3. এক্সটেনশনটি টুলবারে পিন করুন (পাজল আইকন → 📌)।
+4. `https://www.tradingview.com/` খুলুন বা রিলোড করুন।
+   - TradingView ট্যাব আগে থেকেই খোলা থাকলে: এক্সটেনশন পপআপ খুলুন → **Scan & close popups**
+     (এক্সটেনশন নিজেই content script inject করে), বা পেজ রিলোড করুন।
+
+### সোর্স থেকে (unpacked)
+
+1. এই রিপোজিটরি ক্লোন বা ডাউনলোড করুন।
+2. `chrome://extensions` খুলুন (Edge: `edge://extensions`)।
+3. **Developer mode** চালু করুন।
+4. **Load unpacked** ক্লিক করে `charttidy` রিপোজিটরি ফোল্ডার বেছে নিন।
+5. এক্সটেনশনটি টুলবারে পিন করুন (পাজল আইকন → 📌)।
+6. `https://www.tradingview.com/` খুলুন বা রিলোড করুন।
+   - TradingView ট্যাব আগে থেকেই খোলা থাকলে: এক্সটেনশন পপআপ খুলুন → **Scan & close popups**
+     (এক্সটেনশন নিজেই content script inject করে), বা পেজ রিলোড করুন।
 
 ## ব্যবহার
 

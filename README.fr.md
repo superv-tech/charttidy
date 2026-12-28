@@ -9,6 +9,8 @@ latérale Watchlist sur les pages de graphique, et ajoute de **vrais agencements
 TradingView** (2 graphiques côte à côte en Split View dans une même fenêtre Chrome, ou 4 fenêtres
 en grille 2×2) avec des agencements enregistrés.
 
+**Chrome Web Store :** [Installer ChartTidy](https://chromewebstore.google.com/detail/charttidy/cnjomgljpnajaoemfidjhbndgcimggdo)
+
 > Ceci est la version **TradingView web**. La version Desktop (macOS) utilise un script séparé
 > et ne fait pas partie de ce dépôt.
 >
@@ -76,13 +78,25 @@ Popup de l'extension :
 
 ## Installation
 
-1. Ouvrez `chrome://extensions` (Edge : `edge://extensions`).
-2. Activez **Developer mode**.
-3. Cliquez sur **Load unpacked** et choisissez le dossier du dépôt `charttidy`.
-4. Épinglez l'extension à la barre d'outils (icône de pièce → 📌).
-5. Ouvrez ou rechargez `https://www.tradingview.com/`.
-   - Si un onglet TradingView était déjà ouvert : ouvrez le popup → **Scan & close popups**, ou
-     rechargez la page.
+### Depuis le Chrome Web Store (recommandé)
+
+1. Ouvrez [ChartTidy sur le Chrome Web Store](https://chromewebstore.google.com/detail/charttidy/cnjomgljpnajaoemfidjhbndgcimggdo).
+2. Cliquez sur **Add to Chrome** et confirmez.
+3. Épinglez l'extension à la barre d'outils (icône de pièce → 📌).
+4. Ouvrez ou rechargez `https://www.tradingview.com/`.
+   - Si un onglet TradingView était déjà ouvert : ouvrez le popup → **Scan & close popups**
+     (l'extension injecte le content script), ou rechargez la page.
+
+### Depuis le code source (unpacked)
+
+1. Clonez ou téléchargez ce dépôt.
+2. Ouvrez `chrome://extensions` (Edge : `edge://extensions`).
+3. Activez **Developer mode**.
+4. Cliquez sur **Load unpacked** et choisissez le dossier du dépôt `charttidy`.
+5. Épinglez l'extension à la barre d'outils (icône de pièce → 📌).
+6. Ouvrez ou rechargez `https://www.tradingview.com/`.
+   - Si un onglet TradingView était déjà ouvert : ouvrez le popup → **Scan & close popups**
+     (l'extension injecte le content script), ou rechargez la page.
 
 ## Utilisation
 

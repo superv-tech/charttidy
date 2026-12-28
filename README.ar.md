@@ -8,6 +8,8 @@
 TradingView حقيقية متعددة الرسوم البيانية** (رسمان في Split View داخل نافذة Chrome واحدة، أو
 4 نوافذ بشبكة 2×2) مع حفظ التخطيطات.
 
+**متجر Chrome الإلكتروني:** [تثبيت ChartTidy](https://chromewebstore.google.com/detail/charttidy/cnjomgljpnajaoemfidjhbndgcimggdo)
+
 > هذه نسخة **TradingView web**. نسخة سطح المكتب (macOS) تستخدم سكربتًا منفصلًا وليست جزءًا من هذا المستودع.
 >
 > ChartTidy مشروع مستقل و**غير تابع لـ TradingView ولا مدعوم أو معتمد منها**.
@@ -65,12 +67,25 @@ TradingView حقيقية متعددة الرسوم البيانية** (رسما�
 
 ## التثبيت
 
-1. افتح `chrome://extensions` (في Edge: `edge://extensions`).
-2. فعّل **Developer mode**.
-3. اضغط **Load unpacked** واختر مجلد المستودع `charttidy`.
-4. ثبّت الإضافة على شريط الأدوات (أيقونة القطعة → 📌).
-5. افتح أو أعد تحميل `https://www.tradingview.com/`.
-   - إذا كان تبويب TradingView مفتوحًا مسبقًا: افتح نافذة الإضافة → **Scan & close popups**، أو أعد تحميل الصفحة.
+### من متجر Chrome الإلكتروني (موصى به)
+
+1. افتح [ChartTidy على متجر Chrome الإلكتروني](https://chromewebstore.google.com/detail/charttidy/cnjomgljpnajaoemfidjhbndgcimggdo).
+2. اضغط **Add to Chrome** ثم أكّد.
+3. ثبّت الإضافة على شريط الأدوات (أيقونة القطعة → 📌).
+4. افتح أو أعد تحميل `https://www.tradingview.com/`.
+   - إذا كان تبويب TradingView مفتوحًا مسبقًا: افتح نافذة الإضافة → **Scan & close popups**
+     (تحقن الإضافة سكربت المحتوى تلقائيًا)، أو أعد تحميل الصفحة.
+
+### من المصدر (unpacked)
+
+1. انسخ هذا المستودع أو نزّله.
+2. افتح `chrome://extensions` (في Edge: `edge://extensions`).
+3. فعّل **Developer mode**.
+4. اضغط **Load unpacked** واختر مجلد المستودع `charttidy`.
+5. ثبّت الإضافة على شريط الأدوات (أيقونة القطعة → 📌).
+6. افتح أو أعد تحميل `https://www.tradingview.com/`.
+   - إذا كان تبويب TradingView مفتوحًا مسبقًا: افتح نافذة الإضافة → **Scan & close popups**
+     (تحقن الإضافة سكربت المحتوى تلقائيًا)، أو أعد تحميل الصفحة.
 
 ## الاستخدام
 

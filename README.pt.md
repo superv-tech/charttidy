@@ -8,6 +8,8 @@ upgrade…) e anúncios/rastreadores, recolhe automaticamente a barra lateral Wa
 de gráfico e adiciona **layouts reais de vários gráficos do TradingView** (2 gráficos em Split
 View dentro da mesma janela do Chrome, ou 4 janelas em grade 2×2) com layouts salvos.
 
+**Chrome Web Store:** [Instalar o ChartTidy](https://chromewebstore.google.com/detail/charttidy/cnjomgljpnajaoemfidjhbndgcimggdo)
+
 > Esta é a versão para **TradingView web**. A versão Desktop (macOS) usa um script separado e não
 > faz parte deste repositório.
 >
@@ -73,12 +75,25 @@ Popup da extensão:
 
 ## Instalação
 
-1. Abra `chrome://extensions` (Edge: `edge://extensions`).
-2. Ative o **Developer mode**.
-3. Clique em **Load unpacked** e selecione a pasta do repositório `charttidy`.
-4. Fixe a extensão na barra de ferramentas (ícone de quebra-cabeça → 📌).
-5. Abra ou recarregue `https://www.tradingview.com/`.
-   - Se uma aba do TradingView já estava aberta: abra o popup → **Scan & close popups**, ou recarregue a página.
+### Da Chrome Web Store (recomendado)
+
+1. Abra [ChartTidy na Chrome Web Store](https://chromewebstore.google.com/detail/charttidy/cnjomgljpnajaoemfidjhbndgcimggdo).
+2. Clique em **Add to Chrome** e confirme.
+3. Fixe a extensão na barra de ferramentas (ícone de quebra-cabeça → 📌).
+4. Abra ou recarregue `https://www.tradingview.com/`.
+   - Se uma aba do TradingView já estava aberta: abra o popup → **Scan & close popups**
+     (a extensão injeta o content script), ou recarregue a página.
+
+### Do código-fonte (unpacked)
+
+1. Clone ou baixe este repositório.
+2. Abra `chrome://extensions` (Edge: `edge://extensions`).
+3. Ative o **Developer mode**.
+4. Clique em **Load unpacked** e selecione a pasta do repositório `charttidy`.
+5. Fixe a extensão na barra de ferramentas (ícone de quebra-cabeça → 📌).
+6. Abra ou recarregue `https://www.tradingview.com/`.
+   - Se uma aba do TradingView já estava aberta: abra o popup → **Scan & close popups**
+     (a extensão injeta o content script), ou recarregue a página.
 
 ## Uso
 

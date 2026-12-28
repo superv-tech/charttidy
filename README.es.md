@@ -9,6 +9,8 @@ páginas de gráfico y añade **diseños reales de múltiples gráficos de Tradi
 en Split View dentro de una misma ventana de Chrome, o 4 ventanas en una cuadrícula 2×2) con
 diseños guardados.
 
+**Chrome Web Store:** [Instalar ChartTidy](https://chromewebstore.google.com/detail/charttidy/cnjomgljpnajaoemfidjhbndgcimggdo)
+
 > Esta es la versión para **TradingView web**. La versión de escritorio (macOS) usa un script
 > aparte y no forma parte de este repositorio.
 >
@@ -75,13 +77,25 @@ Popup de la extensión:
 
 ## Instalación
 
-1. Abre `chrome://extensions` (Edge: `edge://extensions`).
-2. Activa **Developer mode**.
-3. Haz clic en **Load unpacked** y elige la carpeta del repositorio `charttidy`.
-4. Fija la extensión en la barra de herramientas (icono de pieza → 📌).
-5. Abre o recarga `https://www.tradingview.com/`.
-   - Si ya tenías una pestaña de TradingView abierta: abre el popup → **Scan & close popups**, o
-     recarga la página.
+### Desde Chrome Web Store (recomendado)
+
+1. Abre [ChartTidy en Chrome Web Store](https://chromewebstore.google.com/detail/charttidy/cnjomgljpnajaoemfidjhbndgcimggdo).
+2. Haz clic en **Add to Chrome** y confirma.
+3. Fija la extensión en la barra de herramientas (icono de pieza → 📌).
+4. Abre o recarga `https://www.tradingview.com/`.
+   - Si ya tenías una pestaña de TradingView abierta: abre el popup → **Scan & close popups**
+     (la extensión inyecta el content script), o recarga la página.
+
+### Desde el código fuente (unpacked)
+
+1. Clona o descarga este repositorio.
+2. Abre `chrome://extensions` (Edge: `edge://extensions`).
+3. Activa **Developer mode**.
+4. Haz clic en **Load unpacked** y elige la carpeta del repositorio `charttidy`.
+5. Fija la extensión en la barra de herramientas (icono de pieza → 📌).
+6. Abre o recarga `https://www.tradingview.com/`.
+   - Si ya tenías una pestaña de TradingView abierta: abre el popup → **Scan & close popups**
+     (la extensión inyecta el content script), o recarga la página.
 
 ## Uso
 

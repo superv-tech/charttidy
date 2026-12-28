@@ -8,6 +8,8 @@ Chrome / Edge / Brave / Cốc Cốc के लिए Manifest V3 एक्सट
 **असली मल्टी-चार्ट TradingView लेआउट** देता है (उसी Chrome विंडो में Split View के 2 चार्ट,
 या 2×2 ग्रिड में 4 विंडो) तथा सेव किए गए लेआउट भी।
 
+**Chrome Web Store:** [ChartTidy इंस्टॉल करें](https://chromewebstore.google.com/detail/charttidy/cnjomgljpnajaoemfidjhbndgcimggdo)
+
 > यह **TradingView वेब** संस्करण है। डेस्कटॉप (macOS) संस्करण अलग स्क्रिप्ट है और इस रिपॉज़िटरी में नहीं है।
 >
 > ChartTidy एक स्वतंत्र प्रोजेक्ट है और **TradingView से संबद्ध, प्रायोजित या समर्थित नहीं है**।
@@ -63,13 +65,25 @@ Chrome / Edge / Brave / Cốc Cốc के लिए Manifest V3 एक्सट
 
 ## इंस्टॉल
 
-1. `chrome://extensions` खोलें (Edge: `edge://extensions`)।
-2. **Developer mode** चालू करें।
-3. **Load unpacked** पर क्लिक करके `charttidy` रिपॉज़िटरी फ़ोल्डर चुनें।
-4. एक्सटेंशन को टूलबार पर पिन करें (पज़ल आइकन → 📌)।
-5. `https://www.tradingview.com/` खोलें या रीलोड करें।
-   - यदि TradingView टैब पहले से खुला है: एक्सटेंशन पॉपअप खोलें → **Scan & close popups**,
-     या पेज रीलोड करें।
+### Chrome Web Store से (अनुशंसित)
+
+1. [Chrome Web Store पर ChartTidy](https://chromewebstore.google.com/detail/charttidy/cnjomgljpnajaoemfidjhbndgcimggdo) खोलें।
+2. **Add to Chrome** पर क्लिक करके पुष्टि करें।
+3. एक्सटेंशन को टूलबार पर पिन करें (पज़ल आइकन → 📌)।
+4. `https://www.tradingview.com/` खोलें या रीलोड करें।
+   - यदि TradingView टैब पहले से खुला है: एक्सटेंशन पॉपअप खोलें → **Scan & close popups**
+     (एक्सटेंशन स्वयं content script inject करता है), या पेज रीलोड करें।
+
+### सोर्स से (unpacked)
+
+1. इस रिपॉज़िटरी को क्लोन या डाउनलोड करें।
+2. `chrome://extensions` खोलें (Edge: `edge://extensions`)।
+3. **Developer mode** चालू करें।
+4. **Load unpacked** पर क्लिक करके `charttidy` रिपॉज़िटरी फ़ोल्डर चुनें।
+5. एक्सटेंशन को टूलबार पर पिन करें (पज़ल आइकन → 📌)।
+6. `https://www.tradingview.com/` खोलें या रीलोड करें।
+   - यदि TradingView टैब पहले से खुला है: एक्सटेंशन पॉपअप खोलें → **Scan & close popups**
+     (एक्सटेंशन स्वयं content script inject करता है), या पेज रीलोड करें।
 
 ## उपयोग
 

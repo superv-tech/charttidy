@@ -8,6 +8,8 @@
 Watchlist на страницах графиков и добавляет **настоящие мультиграфические макеты TradingView**
 (2 графика в Split View в одном окне Chrome или 4 окна сеткой 2×2) с сохранёнными макетами.
 
+**Chrome Web Store:** [Установить ChartTidy](https://chromewebstore.google.com/detail/charttidy/cnjomgljpnajaoemfidjhbndgcimggdo)
+
 > Это версия для **TradingView web**. Версия для Desktop (macOS) использует отдельный скрипт и
 > в этот репозиторий не входит.
 >
@@ -69,12 +71,25 @@ Watchlist на страницах графиков и добавляет **на�
 
 ## Установка
 
-1. Откройте `chrome://extensions` (Edge: `edge://extensions`).
-2. Включите **Developer mode**.
-3. Нажмите **Load unpacked** и выберите папку репозитория `charttidy`.
-4. Закрепите расширение на панели инструментов (значок пазла → 📌).
-5. Откройте или перезагрузите `https://www.tradingview.com/`.
-   - Если вкладка TradingView уже была открыта: откройте попап → **Scan & close popups**, или перезагрузите страницу.
+### Из Chrome Web Store (рекомендуется)
+
+1. Откройте [ChartTidy в Chrome Web Store](https://chromewebstore.google.com/detail/charttidy/cnjomgljpnajaoemfidjhbndgcimggdo).
+2. Нажмите **Add to Chrome** и подтвердите.
+3. Закрепите расширение на панели инструментов (значок пазла → 📌).
+4. Откройте или перезагрузите `https://www.tradingview.com/`.
+   - Если вкладка TradingView уже была открыта: откройте попап → **Scan & close popups**
+     (расширение само внедрит content script), или перезагрузите страницу.
+
+### Из исходников (unpacked)
+
+1. Клонируйте или скачайте этот репозиторий.
+2. Откройте `chrome://extensions` (Edge: `edge://extensions`).
+3. Включите **Developer mode**.
+4. Нажмите **Load unpacked** и выберите папку репозитория `charttidy`.
+5. Закрепите расширение на панели инструментов (значок пазла → 📌).
+6. Откройте или перезагрузите `https://www.tradingview.com/`.
+   - Если вкладка TradingView уже была открыта: откройте попап → **Scan & close popups**
+     (расширение само внедрит content script), или перезагрузите страницу.
 
 ## Использование
 

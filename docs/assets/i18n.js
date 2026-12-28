@@ -13,7 +13,7 @@ window.CT_VI = {
 
   'hero.lead':
     'ChartTidy dọn gọn workspace TradingView của bạn trên Chrome: popup khuyến mãi và tracker quảng cáo biến mất, Watchlist tự thu lại khi tải chart, còn các bố cục nhiều chart thật được lưu và mở lại chỉ bằng một cú click.',
-  'hero.cta1': 'Cài extension',
+  'hero.cta1': 'Thêm vào Chrome',
   'hero.cta2': 'Xem trên GitHub',
   'hero.spec1.k': 'Phiên bản',
   'hero.spec2.k': 'Nền tảng',
@@ -170,28 +170,30 @@ window.CT_VI = {
   'privacy.perm4': 'ChartTidy chỉ chạy trên các trang TradingView. Không truy cập trang nào khác.',
   'privacy.link': 'Đọc toàn bộ chính sách quyền riêng tư',
 
-  'install.h2a': 'Cài xong trong',
-  'install.h2b': 'khoảng một phút.',
+  'install.h2a': 'Cài từ',
+  'install.h2b': 'Chrome Web Store',
   'install.lead':
-    'Cài bản unpacked thẳng từ GitHub. Chạy trên Chrome, Edge, Brave và Cốc Cốc — không cần tài khoản, không cần build.',
-  'install.s1.t': 'Tải mã nguồn',
-  'install.s1.b': 'Tải ZIP của repository, hoặc clone:',
+    'Thêm ChartTidy vào Chrome chỉ với một cú click. Chạy trên Chrome, Edge, Brave và Cốc Cốc — miễn phí, không cần tài khoản, không cần build. Muốn tự build? Nạp bản unpacked từ GitHub bên dưới.',
+  'install.s1.t': 'Thêm từ cửa hàng',
+  'install.s1.b':
+    'Mở trang ChartTidy trên Chrome Web Store và bấm Add to Chrome. Miễn phí — chạy trên Chrome, Edge, Brave và Cốc Cốc.',
+  'install.s1.cta': 'Thêm vào Chrome',
   'install.copy': 'Sao chép',
-  'install.s1.zip': 'Tải ZIP',
   'install.s1.repo': 'Mở repository',
-  'install.s2.t': 'Nạp bản unpacked',
+  'install.s2.t': 'Ghim lên. Mở chart.',
   'install.s2.b':
-    'Mở <code>chrome://extensions</code> (Edge: <code>edge://extensions</code>), bật <strong>Developer mode</strong>, bấm <strong>Load unpacked</strong> rồi chọn thư mục <code>charttidy</code>.',
-  'install.s3.t': 'Ghim lên. Mở chart.',
-  'install.s3.b':
     'Ghim ChartTidy lên thanh công cụ và tải lại <code>tradingview.com</code>. Nếu đã có tab mở sẵn? Bấm <strong>Scan &amp; close popups</strong> trong popup thay vì tải lại.',
+  'install.dev.sum': 'Bản dev — nạp unpacked từ GitHub',
+  'install.dev.b':
+    'Muốn tự build từ mã nguồn? Clone hoặc tải repository, mở <code>chrome://extensions</code> (Edge: <code>edge://extensions</code>), bật <strong>Developer mode</strong>, bấm <strong>Load unpacked</strong> rồi chọn thư mục <code>charttidy</code>.',
+  'install.dev.zip': 'Tải ZIP',
   'install.tile.alt': 'Ảnh promo ChartTidy — BLOCK THE NOISE., kèm xem trước popup Chart split và Shield.',
   'install.req.h': 'Yêu cầu',
   'install.req.1': 'Trình duyệt Chromium hỗ trợ Manifest V3 — Chrome 105+, Edge, Brave, Cốc Cốc',
   'install.req.2': 'Chrome 155+ để Split 2 nằm trong một cửa sổ; bản cũ hơn dùng hai cửa sổ popup',
   'install.req.3': 'Chỉ hoạt động trên tradingview.com và các subdomain',
   'install.req.4': 'Không tài khoản, không đăng ký, không cần build',
-  'install.cta': 'Tải ChartTidy',
+  'install.cta': 'Thêm vào Chrome',
 
   'faq.h2a': 'Hỏi nhanh,',
   'faq.h2b': 'đáp gọn.',
@@ -223,8 +225,9 @@ window.CT_VI = {
 
   'closing.h2a': 'Giành lại',
   'closing.h2b': 'chart của bạn.',
-  'closing.lead': 'Miễn phí, mã nguồn mở, chỉ chạy cục bộ. Chart của bạn, bớt hẳn nhiễu.',
-  'closing.cta1': 'Tải ChartTidy',
+  'closing.lead':
+    'Miễn phí trên Chrome Web Store, mã nguồn mở, chỉ chạy cục bộ. Chart của bạn, bớt hẳn nhiễu.',
+  'closing.cta1': 'Thêm vào Chrome',
   'closing.cta2': 'Mở trên GitHub',
 
   'footer.tag':

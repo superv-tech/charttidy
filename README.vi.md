@@ -8,6 +8,8 @@ quảng cáo/tracker, tự đóng Watchlist khi vào chart, kèm chế độ **c
 chart TradingView thật** (2 chart dạng Split View trong cùng 1 cửa sổ Chrome, hoặc 4 cửa
 sổ 2×2) và lưu layout.
 
+**Cài từ Chrome Web Store:** [Thêm vào Chrome →](https://chromewebstore.google.com/detail/charttidy/cnjomgljpnajaoemfidjhbndgcimggdo)
+
 **Trang chủ:** [superv-tech.github.io/charttidy](https://superv-tech.github.io/charttidy/) —
 demo bố cục tương tác, ghi chú quyền riêng tư và các bước cài đặt (có cả tiếng Việt).
 
@@ -93,11 +95,23 @@ Popup extension:
 
 ## Cài đặt
 
-1. Mở `chrome://extensions` (Edge: `edge://extensions`).
-2. Bật **Developer mode**.
-3. Bấm **Load unpacked** và chọn thư mục repo `charttidy`.
-4. Ghim extension lên toolbar (biểu tượng mảnh ghép → 📌).
-5. Mở hoặc tải lại `https://www.tradingview.com/`.
+### Từ Chrome Web Store (khuyến nghị)
+
+1. Mở [ChartTidy trên Chrome Web Store](https://chromewebstore.google.com/detail/charttidy/cnjomgljpnajaoemfidjhbndgcimggdo).
+2. Bấm **Add to Chrome** và xác nhận.
+3. Ghim extension lên toolbar (biểu tượng mảnh ghép → 📌).
+4. Mở hoặc tải lại `https://www.tradingview.com/`.
+   - Nếu tab TradingView đang mở sẵn từ trước: mở popup extension → **Quét & đóng popup ngay**
+     (extension sẽ tự inject content script), hoặc đơn giản tải lại trang.
+
+### Từ mã nguồn (unpacked)
+
+1. Clone hoặc tải repository này.
+2. Mở `chrome://extensions` (Edge: `edge://extensions`).
+3. Bật **Developer mode**.
+4. Bấm **Load unpacked** và chọn thư mục repo `charttidy`.
+5. Ghim extension lên toolbar (biểu tượng mảnh ghép → 📌).
+6. Mở hoặc tải lại `https://www.tradingview.com/`.
    - Nếu tab TradingView đang mở sẵn từ trước: mở popup extension → **Quét & đóng popup ngay**
      (extension sẽ tự inject content script), hoặc đơn giản tải lại trang.
 
@@ -345,6 +359,8 @@ không yêu cầu permission; việc đọc URL tab TradingView đang mở dùng
 **URL công khai (repo `superv-tech/charttidy`):**
 
 - Repository: `https://github.com/superv-tech/charttidy`
+- Chrome Web Store:
+  `https://chromewebstore.google.com/detail/charttidy/cnjomgljpnajaoemfidjhbndgcimggdo`
 - Privacy policy URL (sau khi bật GitHub Pages → `/docs`):
   `https://superv-tech.github.io/charttidy/privacy.html`
 - Liên hệ trong privacy policy: GitHub Issues —

@@ -2882,6 +2882,71 @@ code {
   border-bottom: 1px solid var(--line);
 }
 
+.dev-build {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.dev-build summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px 0;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(19px, 1.9vw, 23px);
+  line-height: 1.05;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  transition: color 0.2s var(--ease-io);
+}
+
+.dev-build summary::-webkit-details-marker {
+  display: none;
+}
+
+.dev-build summary:hover,
+.dev-build[open] summary {
+  color: var(--accent);
+}
+
+.dev-build summary:focus-visible {
+  outline-offset: 4px;
+}
+
+.dev-build[open] .faq-plus::after {
+  transform: scaleY(0);
+}
+
+.dev-body {
+  padding: 0 44px 24px 0;
+  animation: faqIn 0.35s var(--ease) both;
+}
+
+.dev-body p {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-muted);
+  max-width: 56ch;
+}
+
+.dev-body strong {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+.dev-body p + .cmd {
+  margin-top: 14px;
+}
+
+.dev-body .istep-actions {
+  margin-top: 14px;
+}
+
 .istep-num {
   font-family: var(--font-display);
   font-weight: 800;
@@ -3514,6 +3579,10 @@ code {
   }
 
   .faq-a {
+    padding-right: 0;
+  }
+
+  .dev-body {
     padding-right: 0;
   }
 

@@ -8,6 +8,8 @@ ads/trackers, auto-collapses the Watchlist sidebar on chart pages, and adds **re
 multi-chart TradingView layouts** (2 charts in Split View inside one window, or four
 windows in a 2×2 grid) with saved layouts.
 
+**Install from the Chrome Web Store:** [Add to Chrome →](https://chromewebstore.google.com/detail/charttidy/cnjomgljpnajaoemfidjhbndgcimggdo)
+
 **Landing page:** [superv-tech.github.io/charttidy](https://superv-tech.github.io/charttidy/) —
 interactive layout demo, privacy notes and install steps (also available in Vietnamese).
 
@@ -96,11 +98,23 @@ The extension popup:
 
 ## Install
 
-1. Open `chrome://extensions` (Edge: `edge://extensions`).
-2. Enable **Developer mode**.
-3. Click **Load unpacked** and select the `charttidy` repository folder.
-4. Pin the extension to the toolbar (puzzle icon → 📌).
-5. Open or reload `https://www.tradingview.com/`.
+### From the Chrome Web Store (recommended)
+
+1. Open [ChartTidy on the Chrome Web Store](https://chromewebstore.google.com/detail/charttidy/cnjomgljpnajaoemfidjhbndgcimggdo).
+2. Click **Add to Chrome** and confirm.
+3. Pin the extension to the toolbar (puzzle icon → 📌).
+4. Open or reload `https://www.tradingview.com/`.
+   - If a TradingView tab was already open: open the extension popup → **Scan & close popups
+     now** (the extension injects the content script itself), or simply reload the page.
+
+### From source (unpacked)
+
+1. Clone or download this repository.
+2. Open `chrome://extensions` (Edge: `edge://extensions`).
+3. Enable **Developer mode**.
+4. Click **Load unpacked** and select the `charttidy` repository folder.
+5. Pin the extension to the toolbar (puzzle icon → 📌).
+6. Open or reload `https://www.tradingview.com/`.
    - If a TradingView tab was already open: open the extension popup → **Scan & close popups
      now** (the extension injects the content script itself), or simply reload the page.
 
@@ -356,6 +370,8 @@ need no permission; reading open TradingView tab URLs uses the existing `host_pe
 **Public URLs (repo `superv-tech/charttidy`):**
 
 - Repository: `https://github.com/superv-tech/charttidy`
+- Chrome Web Store:
+  `https://chromewebstore.google.com/detail/charttidy/cnjomgljpnajaoemfidjhbndgcimggdo`
 - Privacy policy URL (after enabling GitHub Pages → `/docs`):
   `https://superv-tech.github.io/charttidy/privacy.html`
 - Contact in privacy policy: GitHub Issues —

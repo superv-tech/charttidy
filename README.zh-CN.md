@@ -7,6 +7,8 @@
 在图表页自动收起自选列表（Watchlist）侧边栏，并提供**真正的多图表 TradingView 布局**
 （同一 Chrome 窗口内 2 个图表的 Split View，或 2×2 的 4 个窗口）以及已保存布局。
 
+**Chrome 应用商店：** [安装 ChartTidy](https://chromewebstore.google.com/detail/charttidy/cnjomgljpnajaoemfidjhbndgcimggdo)
+
 > 这是 **TradingView 网页版**版本。桌面版（macOS）使用单独脚本，不在本仓库中。
 >
 > ChartTidy 是独立项目，**与 TradingView 无关联，也未获得其赞助或认可**。
@@ -60,11 +62,23 @@
 
 ## 安装
 
-1. 打开 `chrome://extensions`（Edge：`edge://extensions`）。
-2. 开启 **Developer mode**。
-3. 点击 **Load unpacked**，选择 `charttidy` 仓库文件夹。
-4. 将扩展固定到工具栏（拼图图标 → 📌）。
-5. 打开或刷新 `https://www.tradingview.com/`。
+### 从 Chrome 应用商店安装（推荐）
+
+1. 打开 [Chrome 应用商店中的 ChartTidy](https://chromewebstore.google.com/detail/charttidy/cnjomgljpnajaoemfidjhbndgcimggdo)。
+2. 点击 **Add to Chrome** 并确认。
+3. 将扩展固定到工具栏（拼图图标 → 📌）。
+4. 打开或刷新 `https://www.tradingview.com/`。
+   - 若 TradingView 标签页已提前打开：打开扩展弹窗 → **Scan & close popups**（会自动注入内容脚本），
+     或直接刷新页面。
+
+### 从源码加载（unpacked）
+
+1. 克隆或下载本仓库。
+2. 打开 `chrome://extensions`（Edge：`edge://extensions`）。
+3. 开启 **Developer mode**。
+4. 点击 **Load unpacked**，选择 `charttidy` 仓库文件夹。
+5. 将扩展固定到工具栏（拼图图标 → 📌）。
+6. 打开或刷新 `https://www.tradingview.com/`。
    - 若 TradingView 标签页已提前打开：打开扩展弹窗 → **Scan & close popups**（会自动注入内容脚本），
      或直接刷新页面。
 

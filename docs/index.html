@@ -61,9 +61,13 @@
             "isAccessibleForFree": true,
             "inLanguage": "en",
             "license": "https://github.com/superv-tech/charttidy/blob/main/LICENSE",
-            "downloadUrl": "https://github.com/superv-tech/charttidy/archive/refs/heads/main.zip",
+            "downloadUrl": "https://chromewebstore.google.com/detail/charttidy/cnjomgljpnajaoemfidjhbndgcimggdo",
+            "installUrl": "https://chromewebstore.google.com/detail/charttidy/cnjomgljpnajaoemfidjhbndgcimggdo",
             "codeRepository": "https://github.com/superv-tech/charttidy",
-            "sameAs": ["https://github.com/superv-tech/charttidy"],
+            "sameAs": [
+              "https://github.com/superv-tech/charttidy",
+              "https://chromewebstore.google.com/detail/charttidy/cnjomgljpnajaoemfidjhbndgcimggdo"
+            ],
             "image": "https://superv-tech.github.io/charttidy/assets/og-cover-1200x630.jpg",
             "screenshot": "https://superv-tech.github.io/charttidy/screenshots/cws/01-split-view-1280x800.png",
             "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
@@ -217,7 +221,15 @@
               <path d="M4 12 12 4M5.5 4H12v6.5" />
             </svg>
           </a>
-          <a class="btn btn-primary btn-sm" href="#install" data-i18n="nav.cta">Install</a>
+          <a
+            class="btn btn-primary btn-sm"
+            href="https://chromewebstore.google.com/detail/charttidy/cnjomgljpnajaoemfidjhbndgcimggdo"
+            target="_blank"
+            rel="noopener"
+            data-i18n="nav.cta"
+          >
+            Install
+          </a>
           <button
             class="menu-btn"
             id="menu-btn"
@@ -248,10 +260,15 @@
               folded on load, and real multi-chart layouts saved and reopened in one click.
             </p>
             <div class="hero-cta hero-fade" style="--d: 640ms">
-              <a class="btn btn-primary" href="#install">
-                <span data-i18n="hero.cta1">Install the extension</span>
-                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
-                  <path d="M8 2v11M3.5 8.5 8 13l4.5-4.5" />
+              <a
+                class="btn btn-primary"
+                href="https://chromewebstore.google.com/detail/charttidy/cnjomgljpnajaoemfidjhbndgcimggdo"
+                target="_blank"
+                rel="noopener"
+              >
+                <span data-i18n="hero.cta1">Add to Chrome</span>
+                <svg class="arr" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true">
+                  <path d="M4 12 12 4M5.5 4H12v6.5" />
                 </svg>
               </a>
               <a class="btn btn-ghost" href="https://github.com/superv-tech/charttidy" target="_blank" rel="noopener">
@@ -941,12 +958,12 @@
           <header class="sec-head">
             <p class="eyebrow" data-reveal>CHARTTIDY <span class="sep">//</span> INSTALL</p>
             <h2 id="install-title" class="display h2" data-reveal="heading">
-              <span class="line"><span data-i18n="install.h2a">Load it in</span></span>
-              <span class="line"><span><span data-i18n="install.h2b">about a minute</span><span class="sq" aria-hidden="true"></span></span></span>
+              <span class="line"><span data-i18n="install.h2a">Install from</span></span>
+              <span class="line"><span><span data-i18n="install.h2b">Chrome Web Store</span><span class="sq" aria-hidden="true"></span></span></span>
             </h2>
             <p class="lead" data-reveal style="--d: 120ms" data-i18n="install.lead">
-              Install the unpacked build straight from GitHub. Works in Chrome, Edge, Brave and Cốc Cốc — no account,
-              no build step.
+              Add ChartTidy to Chrome in one click. Works in Chrome, Edge, Brave and Cốc Cốc — free, no
+              account, no build step. Prefer the source? Load the unpacked build from GitHub below.
             </p>
           </header>
 
@@ -955,8 +972,48 @@
               <article class="istep" data-reveal>
                 <span class="istep-num">01</span>
                 <div>
-                  <h3 data-i18n="install.s1.t">Get the source</h3>
-                  <p data-i18n="install.s1.b">Download the repository ZIP, or clone it:</p>
+                  <h3 data-i18n="install.s1.t">Add it from the store</h3>
+                  <p data-i18n="install.s1.b">
+                    Open the Chrome Web Store listing and click Add to Chrome. Free — works in Chrome,
+                    Edge, Brave and Cốc Cốc.
+                  </p>
+                  <div class="istep-actions">
+                    <a
+                      class="btn btn-primary btn-sm"
+                      href="https://chromewebstore.google.com/detail/charttidy/cnjomgljpnajaoemfidjhbndgcimggdo"
+                      target="_blank"
+                      rel="noopener"
+                    >
+                      <span data-i18n="install.s1.cta">Add to Chrome</span>
+                      <svg class="arr" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true">
+                        <path d="M4 12 12 4M5.5 4H12v6.5" />
+                      </svg>
+                    </a>
+                  </div>
+                </div>
+              </article>
+              <article class="istep" data-reveal>
+                <span class="istep-num">02</span>
+                <div>
+                  <h3 data-i18n="install.s2.t">Pin it. Open your chart.</h3>
+                  <p data-i18n-html="install.s2.b">
+                    Pin ChartTidy to the toolbar and reload <code>tradingview.com</code>. Already had a tab open? Click
+                    <strong>Scan &amp; close popups</strong> in the popup instead of reloading.
+                  </p>
+                </div>
+              </article>
+              <details class="dev-build" data-reveal>
+                <summary>
+                  <span data-i18n="install.dev.sum">Developer build — load unpacked from GitHub</span>
+                  <span class="faq-plus" aria-hidden="true"></span>
+                </summary>
+                <div class="dev-body">
+                  <p data-i18n-html="install.dev.b">
+                    Prefer to build from source? Clone or download the repository, open
+                    <code>chrome://extensions</code> (Edge: <code>edge://extensions</code>), turn on
+                    <strong>Developer mode</strong>, click <strong>Load unpacked</strong> and pick the
+                    <code>charttidy</code> folder.
+                  </p>
                   <div class="cmd">
                     <code id="clone-cmd">git clone https://github.com/superv-tech/charttidy.git</code>
                     <button class="copy-btn" id="copy-btn" type="button" data-copy="git clone https://github.com/superv-tech/charttidy.git">
@@ -965,35 +1022,14 @@
                     </button>
                   </div>
                   <div class="istep-actions">
-                    <a class="btn btn-ghost btn-sm" href="https://github.com/superv-tech/charttidy/archive/refs/heads/main.zip" data-i18n="install.s1.zip">Download ZIP</a>
+                    <a class="btn btn-ghost btn-sm" href="https://github.com/superv-tech/charttidy/archive/refs/heads/main.zip" data-i18n="install.dev.zip">Download ZIP</a>
                     <a class="tlink" href="https://github.com/superv-tech/charttidy" target="_blank" rel="noopener">
                       <span data-i18n="install.s1.repo">Open the repository</span>
                       <span aria-hidden="true">↗</span>
                     </a>
                   </div>
                 </div>
-              </article>
-              <article class="istep" data-reveal>
-                <span class="istep-num">02</span>
-                <div>
-                  <h3 data-i18n="install.s2.t">Load it unpacked</h3>
-                  <p data-i18n-html="install.s2.b">
-                    Open <code>chrome://extensions</code> (Edge: <code>edge://extensions</code>), turn on
-                    <strong>Developer mode</strong>, click <strong>Load unpacked</strong> and pick the
-                    <code>charttidy</code> folder.
-                  </p>
-                </div>
-              </article>
-              <article class="istep" data-reveal>
-                <span class="istep-num">03</span>
-                <div>
-                  <h3 data-i18n="install.s3.t">Pin it. Open your chart.</h3>
-                  <p data-i18n-html="install.s3.b">
-                    Pin ChartTidy to the toolbar and reload <code>tradingview.com</code>. Already had a tab open? Click
-                    <strong>Scan &amp; close popups</strong> in the popup instead of reloading.
-                  </p>
-                </div>
-              </article>
+              </details>
             </div>
 
             <aside class="install-side bracket" data-reveal style="--d: 140ms">
@@ -1012,9 +1048,14 @@
                 <li data-i18n="install.req.3">Works on tradingview.com and its subdomains only</li>
                 <li data-i18n="install.req.4">No account, no sign-up, no build step</li>
               </ul>
-              <a class="btn btn-primary" href="https://github.com/superv-tech/charttidy/archive/refs/heads/main.zip">
-                <span data-i18n="install.cta">Download ChartTidy</span>
-                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M8 2v11M3.5 8.5 8 13l4.5-4.5" /></svg>
+              <a
+                class="btn btn-primary"
+                href="https://chromewebstore.google.com/detail/charttidy/cnjomgljpnajaoemfidjhbndgcimggdo"
+                target="_blank"
+                rel="noopener"
+              >
+                <span data-i18n="install.cta">Add to Chrome</span>
+                <svg class="arr" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" /></svg>
               </a>
             </aside>
           </div>
@@ -1138,12 +1179,17 @@
             <span class="line"><span><span data-i18n="closing.h2b">the chart</span><span class="sq" aria-hidden="true"></span></span></span>
           </h2>
           <p class="lead" data-reveal style="--d: 120ms" data-i18n="closing.lead">
-            Free, open source, local-only. Your charts, minus the noise.
+            Free on the Chrome Web Store, open source, local-only. Your charts, minus the noise.
           </p>
           <div class="hero-cta" data-reveal style="--d: 220ms">
-            <a class="btn btn-primary" href="https://github.com/superv-tech/charttidy/archive/refs/heads/main.zip">
-              <span data-i18n="closing.cta1">Download ChartTidy</span>
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M8 2v11M3.5 8.5 8 13l4.5-4.5" /></svg>
+            <a
+              class="btn btn-primary"
+              href="https://chromewebstore.google.com/detail/charttidy/cnjomgljpnajaoemfidjhbndgcimggdo"
+              target="_blank"
+              rel="noopener"
+            >
+              <span data-i18n="closing.cta1">Add to Chrome</span>
+              <svg class="arr" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" /></svg>
             </a>
             <a class="btn btn-ghost" href="https://github.com/superv-tech/charttidy" target="_blank" rel="noopener">
               <span data-i18n="closing.cta2">Open on GitHub</span>
@@ -1191,6 +1237,9 @@
           <div class="footer-col">
             <h4 data-i18n="footer.project">Project</h4>
             <ul>
+              <li>
+                <a href="https://chromewebstore.google.com/detail/charttidy/cnjomgljpnajaoemfidjhbndgcimggdo" target="_blank" rel="noopener">Chrome Web Store ↗</a>
+              </li>
               <li><a href="https://github.com/superv-tech/charttidy" target="_blank" rel="noopener">GitHub ↗</a></li>
               <li><a href="privacy.html" data-i18n="footer.privacy">Privacy policy</a></li>
               <li><a href="https://github.com/superv-tech/charttidy/blob/main/CHANGELOG.md" target="_blank" rel="noopener" data-i18n="footer.changelog">Changelog</a></li>
