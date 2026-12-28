@@ -995,10 +995,26 @@ if (chrome.storage && chrome.storage.onChanged) {
   });
 }
 
-// ─── Tabs (Shield / Chart split) ──────────────────────────
+// ─── Tabs (Chart split / Shield / Backtest) ───────────────
+
+const EXTERNAL_TABS = {
+  backtest: 'https://tuachart.xyz/',
+};
+
+function openExternalTab(name) {
+  const url = EXTERNAL_TABS[name];
+  if (!url) return false;
+  try {
+    chrome.tabs.create({ url });
+  } catch {
+    window.open(url, '_blank', 'noopener');
+  }
+  window.close();
+  return true;
+}
 
 function activateTab(name, focusTab = false) {
-  if (!el.tabButtons.length) return;
+  if (!el.tabButtons.length || EXTERNAL_TABS[name]) return;
   el.tabButtons.forEach((btn) => {
     const active = btn.dataset.tab === name;
     btn.classList.toggle('is-active', active);
@@ -1012,7 +1028,10 @@ function activateTab(name, focusTab = false) {
 }
 
 el.tabButtons.forEach((btn) => {
-  btn.addEventListener('click', () => activateTab(btn.dataset.tab));
+  btn.addEventListener('click', () => {
+    if (openExternalTab(btn.dataset.tab)) return;
+    activateTab(btn.dataset.tab);
+  });
   btn.addEventListener('keydown', (event) => {
     const current = el.tabButtons.indexOf(btn);
     let next = null;
@@ -1022,7 +1041,12 @@ el.tabButtons.forEach((btn) => {
     else if (event.key === 'End') next = el.tabButtons.length - 1;
     if (next == null) return;
     event.preventDefault();
-    activateTab(el.tabButtons[next].dataset.tab, true);
+    const nextTab = el.tabButtons[next];
+    if (EXTERNAL_TABS[nextTab.dataset.tab]) {
+      nextTab.focus();
+      return;
+    }
+    activateTab(nextTab.dataset.tab, true);
   });
 });
 
